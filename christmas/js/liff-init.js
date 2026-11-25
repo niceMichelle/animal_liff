@@ -1,0 +1,183 @@
+// LIFF 整合：初始化、登入、解析 ?type= / ?team=、分享分數與隊伍邀請、關閉視窗。
+// 與 halloween/js/liff-init.js 相同架構，只是讀 XMAS_DIFFICULTY。非 LINE 環境（瀏覽器直開）會 fallback 成 standalone。
+
+// ⬇️ 在 LINE Developers Console 為「Circle 聖誕禮物雨」建立 LIFF App 後，把這裡換成該 LIFF ID。
+const LIFF_ID = 'YOUR_CHRISTMAS_LIFF_ID';
+
+window.AppLiff = {
+  ready: false,
+  standalone: true,
+  profile: null,
+
+  // 從一段字串取出參數，可吃 "?type=hard"、"type=hard"、"/?type=hard"、"/path?type=hard"。
+  _readParam(s, name) {
+    if (!s) return null;
+    const i = s.indexOf('?');
+    const q = i >= 0 ? s.slice(i + 1) : s;
+    return new URLSearchParams(q).get(name);
+  },
+
+  // 讀網址參數（?type=、?team=、?src= 等）。
+  // 透過 https://liff.line.me/{id}?team=xxx 進入時，LINE 會把原始 query 包進 liff.state。
+  param(name) {
+    const params = new URLSearchParams(window.location.search);
+    let v = params.get(name);
+
+    if (!v) {
+      const state = params.get('liff.state');
+      if (state) {
+        let decoded = state;
+        try { decoded = decodeURIComponent(state); } catch (_) { /* 保留原值 */ }
+        v = this._readParam(decoded, name);
+      }
+    }
+    if (!v && window.location.hash) {
+      v = this._readParam(window.location.hash.replace(/^#/, ''), name);
+    }
+    return v || null;
+  },
+
+  _rawType() {
+    const t = this.param('type');
+    return (t && window.XMAS_DIFFICULTY[t]) ? t : null;
+  },
+
+  hasType() {
+    return this._rawType() !== null;
+  },
+
+  getType() {
+    return this._rawType() || window.DEFAULT_PATTERN;
+  },
+
+  // 邀請連結上的隊伍代碼（只接受英數，避免奇怪字元進到請求裡）
+  teamCode() {
+    const c = this.param('team');
+    return c && /^[0-9a-zA-Z]{6,32}$/.test(c) ? c : null;
+  },
+
+  async init() {
+    const hasSdk = typeof window.liff !== 'undefined';
+    const idSet = LIFF_ID && LIFF_ID !== 'YOUR_CHRISTMAS_LIFF_ID';
+
+    if (!hasSdk || !idSet) {
+      this.standalone = true;
+      this.ready = true;
+      return;
+    }
+
+    try {
+      await window.liff.init({ liffId: LIFF_ID });
+      this.standalone = false;
+
+      if (!window.liff.isInClient() && !window.liff.isLoggedIn()) {
+        window.liff.login();
+        return;
+      }
+      try {
+        this.profile = await window.liff.getProfile();
+      } catch (_) {
+        this.profile = null;
+      }
+      this.ready = true;
+    } catch (err) {
+      console.warn('LIFF init 失敗，改用 standalone 模式：', err);
+      this.standalone = true;
+      this.ready = true;
+    }
+  },
+
+  context() {
+    if (this.standalone || !window.liff || typeof window.liff.getContext !== 'function') return 'browser';
+    try { const c = window.liff.getContext(); return (c && c.type) || 'unknown'; } catch (_) { return 'unknown'; }
+  },
+
+  // 活動排行榜與組隊用來證明玩家身分（伺服器會向 LINE 驗證）。需在 LIFF Scope 勾選 openid。
+  idToken() {
+    if (this.standalone || !window.liff || typeof window.liff.getIDToken !== 'function') return null;
+    try { return window.liff.getIDToken() || null; } catch (_) { return null; }
+  },
+
+  canShare() {
+    return !this.standalone && !!window.liff &&
+      typeof window.liff.isApiAvailable === 'function' &&
+      window.liff.isApiAvailable('shareTargetPicker');
+  },
+
+  _myName() {
+    return (this.profile && this.profile.displayName) || '我';
+  },
+
+  async _share(message) {
+    if (!this.canShare()) return 'failed';
+    try {
+      const res = await window.liff.shareTargetPicker([message], { isMultiple: true });
+      return res ? 'sent' : 'cancelled';
+    } catch (err) {
+      console.warn('shareTargetPicker 失敗：', err);
+      return 'failed';
+    }
+  },
+
+  _card({ altText, eyebrow, lines, big, button, uri }) {
+    return {
+      type: 'flex',
+      altText,
+      contents: {
+        type: 'bubble',
+        size: 'kilo',
+        styles: { body: { backgroundColor: '#13233f' }, footer: { backgroundColor: '#13233f' } },
+        body: {
+          type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '20px',
+          contents: [
+            { type: 'text', text: eyebrow, size: 'xs', color: '#ffd76a' },
+            ...lines.slice(0, 1).map((t) => ({ type: 'text', text: t, size: 'sm', color: '#cfe0ff', margin: 'md', wrap: true })),
+            ...(big ? [{ type: 'text', text: big, size: '4xl', weight: 'bold', color: '#ffffff' }] : []),
+            ...lines.slice(1).map((t) => ({ type: 'text', text: t, size: 'sm', color: '#eef4ff', wrap: true })),
+          ],
+        },
+        footer: {
+          type: 'box', layout: 'vertical', paddingAll: '12px',
+          contents: [{
+            type: 'button', style: 'primary', color: '#d9283f', height: 'sm',
+            action: { type: 'uri', label: button, uri },
+          }],
+        },
+      },
+    };
+  },
+
+  // 傳一張分數卡給好友。回傳 'sent' | 'cancelled' | 'failed'。
+  shareScore({ score, title, type, diffName, animalName }) {
+    const who = this._myName();
+    return this._share(this._card({
+      altText: who + ' 在 Circle 聖誕禮物雨接到 ' + score + ' 分！來挑戰吧 🎁',
+      eyebrow: '🎄 Circle 聖誕禮物雨 · ' + diffName,
+      lines: [who + ' 和' + animalName + '的戰績', '稱號：' + title],
+      big: String(score),
+      button: '我也要挑戰',
+      uri: 'https://liff.line.me/' + LIFF_ID + '?type=' + encodeURIComponent(type),
+    }));
+  },
+
+  // 傳隊伍邀請卡。好友點開後會看到「加入小隊」。
+  shareTeamInvite({ code, name, count, size }) {
+    const who = this._myName();
+    return this._share(this._card({
+      altText: who + ' 邀請你加入「' + name + '」一起接聖誕禮物 🎁',
+      eyebrow: '🎄 Circle 聖誕禮物雨 · 動物園小隊',
+      lines: [who + ' 邀請你加入', name, '目前 ' + count + '／' + size + ' 人・隊伍分數是大家的最佳分加總'],
+      big: null,
+      button: '加入小隊',
+      uri: 'https://liff.line.me/' + LIFF_ID + '?team=' + encodeURIComponent(code),
+    }));
+  },
+
+  close() {
+    if (!this.standalone && window.liff && window.liff.closeWindow) {
+      window.liff.closeWindow();
+    } else {
+      window.location.href = window.location.pathname;
+    }
+  },
+};

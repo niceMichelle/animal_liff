@@ -2,13 +2,13 @@
 
 一個**獨立的 LINE 放鬆/運動頻道**：使用者傳訊息或加好友時，由 **N8N** 回覆一張呼吸練習卡片；點選後開啟 **LIFF** 互動小功能，跟著動畫與柔和音效完成呼吸練習。全部後端邏輯在 N8N 上，**不需要任何後端伺服器（無 Flask）**。
 
-完整願景含三大類（呼吸引導 / 組合有氧 + 手眼協調 / 音樂節律步伐）。目前已完成 **呼吸引導**（`breathing/`）、**音樂節律步伐**（`step/`）與 **認知步行**（`walk/`，結合語言與行走的雙重任務訓練）三支 LIFF App，另有季節限定小遊戲 **Circle 搗蛋夜**（`halloween/`）：`N8N 接收 → LINE 推送 → LIFF App`。
+完整願景含三大類（呼吸引導 / 組合有氧 + 手眼協調 / 音樂節律步伐）。目前已完成 **呼吸引導**（`breathing/`）、**音樂節律步伐**（`step/`）與 **認知步行**（`walk/`，結合語言與行走的雙重任務訓練）三支 LIFF App，另有季節限定小遊戲 **Circle 搗蛋夜**（`halloween/`）與 **Circle 聖誕禮物雨**（`christmas/`）：`N8N 接收 → LINE 推送 → LIFF App`。
 
 ## 內容物
 
 ```
 Line_Liff/
-├── index.html                 # 根首頁：連到「呼吸練習 / 節律步伐 / 認知步行 / Circle 搗蛋夜」
+├── index.html                 # 根首頁：連到「呼吸練習 / 節律步伐 / 認知步行 / Circle 搗蛋夜 / Circle 聖誕禮物雨」
 ├── breathing/                 # 呼吸引導 App
 │   ├── index.html             # LIFF 進入點（選擇 / 介紹 / 呼吸 / 完成）
 │   ├── css/style.css          # 「拂曉星空」視覺：極光背景、發光呼吸圈
@@ -35,9 +35,24 @@ Line_Liff/
 │       ├── sfx.js             # Web Audio 遊戲音效（免音檔）
 │       ├── liff-init.js       # LIFF 初始化、解析 ?type=、ID Token、分享分數卡、關閉視窗
 │       └── event.js           # 「最高分送禮物」活動設定與排行榜 API
+├── christmas/                 # Circle 聖誕禮物雨（季節限定小遊戲：接禮物＋個人/小隊排行榜）
+│   ├── index.html             # LIFF 進入點（故事 / 開始 / 遊戲 / 結算）＋ 動物園小隊
+│   ├── css/style.css          # 雪夜視覺：深藍、雪白、聖誕紅綠、燭光金
+│   ├── img/circle-logo.svg    # 禮物盒上的 Circle logo（目前是佔位圖，請換成正式檔）
+│   └── js/
+│       ├── items.js           # 掉落物：Circle 禮物、拐杖糖、金鈴鐺（加分）；煤炭、雪球（扣分）
+│       ├── animals.js         # 可選的動物夥伴（熱血阿柴、驚驚小兔、霸氣獅王、碎碎念阿浣）與故事主持人史蒂夫
+│       ├── difficulty.js      # 練習／挑戰 兩種難度與分數稱號
+│       ├── game.js            # 接禮物引擎：掉落、判定接到/漏接、計分、連續、暫停（不碰 DOM）
+│       ├── sfx.js             # Web Audio 鈴鐺音效（免音檔）
+│       ├── liff-init.js       # LIFF 初始化、解析 ?type= / ?team=、ID Token、分享分數卡與小隊邀請卡
+│       └── event.js           # 活動設定與排行榜、小隊 API
 └── n8n/
     ├── line-relaxation-router.json   # 可匯入 n8n.cloud 的 workflow（呼吸選單）
-    └── halloween-leaderboard.json    # Circle 搗蛋夜活動排行榜（Webhook × Data Table × Google Sheets）
+    ├── halloween-leaderboard.json    # Circle 搗蛋夜活動排行榜（Webhook × Data Table × Google Sheets）
+    ├── halloween-opens.json          # Circle 搗蛋夜開啟統計（每次開啟遊戲記一筆）
+    ├── christmas-leaderboard.json    # Circle 聖誕禮物雨：個人與小隊排行榜、組隊（Webhook × Data Table）
+    └── christmas-opens.json          # Circle 聖誕禮物雨開啟統計
 ```
 
 各 App 的模式由 `?type=` 決定：
@@ -45,12 +60,15 @@ Line_Liff/
 - 步伐（`step/`）：`march`（預設）、`sidestep`、`box`、`combo`
 - 認知步行（`walk/`）：`count`（預設，踏步報數）、`category`（分類說詞）、`stroop`（顏色字反應）
 - Circle 搗蛋夜（`halloween/`）：`normal`（預設）、`easy`、`hard`（難度，開始畫面也能切換）
+- Circle 聖誕禮物雨（`christmas/`）：`normal`（預設，挑戰）、`easy`（練習）；另可帶 `?team=<隊伍代碼>`（小隊邀請連結）
 
 認知步行會用瀏覽器內建的 `speechSynthesis` 朗讀題目（中文語音，可在畫面上關閉），不需要音檔、也不需要麥克風權限；使用者大聲回答；顏色字反應模式在下一題出現時會揭示上一題的答案，方便自我核對。
 
 新增模式只要在該 App 的 `js/patterns.js` 加一筆資料即可，引擎與 UI 會自動套用。
 
 Circle 搗蛋夜一局 30 秒，越後面越快；連續打中 5／10／15 下分數變成 ×2／×3／×4，打到骷髏或幽靈會扣分、連擊歸零。各難度的最佳紀錄存在瀏覽器（`localStorage`）。新增角色在 `halloween/js/characters.js`、新增難度在 `halloween/js/difficulty.js` 加一筆即可。
+
+Circle 聖誕禮物雨一局 30 秒：玩家挑一位動物夥伴，牠抱著聖誕襪左右移動接住掉下來的禮物（手指按住拖曳，或點一下要去的位置；電腦可用方向鍵）。計分與連續倍率和搗蛋夜相同（接到 5／10／15 個變 ×2／×3／×4），接到煤炭或雪球會扣分、連續歸零，好禮物掉到地上也會讓連續歸零。第一次開啟會播放導覽員史蒂夫的三格故事（可跳過，📖 按鈕可重看）。新增掉落物在 `christmas/js/items.js`、新增動物在 `christmas/js/animals.js` 加一筆即可（改分數或動物要同步 n8n，見〈三之二〉）。
 
 ## 架構
 
@@ -88,6 +106,7 @@ python3 -m http.server 8080
 # 步伐：   http://localhost:8080/step/?type=march（或 sidestep / box / combo）
 # 認知步行：http://localhost:8080/walk/?type=count（或 category / stroop）
 # 打地鼠： http://localhost:8080/halloween/?type=normal（或 easy / hard）
+# 接禮物： http://localhost:8080/christmas/?type=normal（或 easy）
 ```
 未設定 LIFF ID 時會自動以 standalone 模式運作，方便先看動畫與音效。
 
@@ -98,7 +117,7 @@ python3 -m http.server 8080
 - **夜晚（night）**：18:00–翌日 05:59
 
 可用網址參數強制指定，方便測試：`?bg=morning`（或 `?bg=day`）、`?bg=night`。
-呼吸 App、節律步伐 App（`step/`）與認知步行 App（`walk/`）採用相同切換規則。Circle 搗蛋夜固定為夜晚場景。
+呼吸 App、節律步伐 App（`step/`）與認知步行 App（`walk/`）採用相同切換規則。Circle 搗蛋夜與 Circle 聖誕禮物雨固定為夜晚場景。
 
 ---
 
@@ -113,15 +132,17 @@ python3 -m http.server 8080
    - 步伐 **Endpoint URL**：`https://<帳號>.github.io/line-liff/step/`
    - 認知步行 **Endpoint URL**：`https://<帳號>.github.io/line-liff/walk/`
    - Circle 搗蛋夜 **Endpoint URL**：`https://<帳號>.github.io/line-liff/halloween/`，並開啟 **shareTargetPicker**（結算畫面的「傳給好友挑戰」需要它；沒開時按鈕會自動隱藏）
+   - Circle 聖誕禮物雨 **Endpoint URL**：`https://<帳號>.github.io/line-liff/christmas/`，開啟 **shareTargetPicker**；Scope 勾 `openid`、`profile`；**Add friend option** 設為 `On (Aggressive)`（開啟時就提示加好友，組隊需要）
    - **Size**：`Full`；Scope 至少勾 `profile`
 4. 取得各 **LIFF ID**（形如 `2006xxxxxx-xxxxxxxx`），填到對應位置：
    - 呼吸：`breathing/js/liff-init.js` 的 `const LIFF_ID = '...'`
    - 步伐：`step/js/liff-init.js` 的 `const LIFF_ID = '...'`
    - 認知步行：`walk/js/liff-init.js` 的 `const LIFF_ID = '...'`
    - Circle 搗蛋夜：`halloween/js/liff-init.js` 的 `const LIFF_ID = '...'`（分享卡的「我也要挑戰」連結也用它）
+   - Circle 聖誕禮物雨：`christmas/js/liff-init.js` 的 `const LIFF_ID = '...'`（分享卡與小隊邀請卡的連結也用它）
    - `n8n/line-relaxation-router.json` 內 **Build Breathing Menu** 節點的 `const LIFF_ID = '...'`（或匯入後在 n8n 介面改）
 
-> 部署網址（含 `/breathing/`、`/step/`、`/walk/`、`/halloween/` 子路徑）或 LIFF ID 變更後，記得同步更新這些位置。
+> 部署網址（含 `/breathing/`、`/step/`、`/walk/`、`/halloween/`、`/christmas/` 子路徑）或 LIFF ID 變更後，記得同步更新這些位置。
 
 ---
 
@@ -185,6 +206,41 @@ LINE Webhook → Build Breathing Menu (Code) → LINE Reply (Flex)
    - 若要改計分難度，`event.js` 的 `types` 與 **Validate & Rank** 節點的 `EVENT_TYPES` 要一起改。
 8. **活動辦法**寫在 `halloween/index.html` 的 `buildRules()`（通知期限、個資刪除時間等），請依實際做法調整。
 
+### 開啟統計（多少人點開遊戲）
+遊戲每次開啟都會送一筆紀錄到 n8n（不影響遊戲，失敗也不會提示），存進 Data Table `halloween_opens`。這是**獨立的 workflow**，加裝時不需要動到排行榜流程。
+
+**設定**
+1. n8n 建立 Data Table **`halloween_opens`**，欄位都是 String：`openedAt`、`userId`、`src`、`type`、`context`。
+2. 匯入 `n8n/halloween-opens.json`，**LINE Verify (open)** 節點的 `client_id` 填和排行榜相同的 Channel ID，然後 **Activate**。
+3. （選用）Google Sheets 備份：在同一份試算表新增分頁 `opens`，第一列填上述 5 個欄位名稱，設定並**啟用** **Append Open (Google Sheets)** 節點。
+4. 遊戲端不用另外設定：沿用 `event.js` 的 `api`。
+
+**欄位說明**
+| 欄位 | 內容 |
+|---|---|
+| `openedAt` | 開啟時間（UTC，台灣時間要 +8 小時） |
+| `userId` | LINE 使用者識別碼；在外部瀏覽器或未登入時是空白 |
+| `src` | 連結上的 `?src=` 參數，用來分辨入口 |
+| `type` | 開啟時帶的難度 |
+| `context` | 在 LINE 的哪裡開啟：`utou`（一對一聊天）、`group`、`room`、`external`（外部瀏覽器）、`browser`（不是用 LIFF 開的） |
+
+**分辨入口**：在各處連結後面加上 `src`，例如
+- 圖文選單：`https://liff.line.me/<LIFF ID>?src=richmenu`
+- FB 貼文：`https://liff.line.me/<LIFF ID>?src=fb`
+- IG 個人檔案：`https://liff.line.me/<LIFF ID>?src=ig`
+
+要同時指定難度時寫成 `?type=hard&src=fb`。
+
+**在 Google Sheets 看數字**（假設 `opens` 分頁的 A～E 欄依序是上面 5 個欄位）
+| 想看的 | 公式 |
+|---|---|
+| 總開啟次數 | `=COUNTA(opens!A2:A)` |
+| 不重複的 LINE 使用者 | `=COUNTUNIQUE(FILTER(opens!B2:B, opens!B2:B<>""))` |
+| 某個入口的開啟次數 | `=COUNTIF(opens!C2:C, "fb")` |
+| 開啟後有玩完並上傳成績的人數 | `=COUNTUNIQUE(FILTER(scores!C2:C, scores!I2:I="ok"))`（`scores` 分頁 C 欄 `userId`、I 欄 `status`，依實際欄位調整） |
+
+> 同一個人重新整理或關掉再開都會再記一筆，所以「總開啟次數」會大於「不重複使用者」。
+
 ### 成績上傳失敗時的代碼
 結算畫面會顯示「成績上傳失敗（代碼：…）」，對照如下：
 
@@ -212,6 +268,78 @@ LINE Webhook → Build Breathing Menu (Code) → LINE Reply (Flex)
      -d '{"to":"<得獎者 userId>","messages":[{"type":"text","text":"恭喜你獲得 Circle 搗蛋夜第一名！"}]}'
    ```
 4. 依活動辦法的承諾刪除成績資料。
+
+---
+
+## 三之二、Circle 聖誕禮物雨：個人＋動物園小隊排行榜
+
+活動期間（預設 2026/12/19–12/25，台灣時間）玩「挑戰」難度，成績會上傳到 n8n，同時有兩個排行榜：
+
+- **個人排行榜**：每人取自己的最高分；第一名獲得個人獎。
+- **動物園小隊排行榜**：玩家可建立小隊，用 LINE 傳邀請卡給朋友加入。每隊最多 5 人，**小隊分數＝隊員各自最高分的加總**；第一名小隊全隊每人一份小隊獎。
+- 同一位玩家可同時拿個人獎與小隊獎。同分依達到時間先後排名（小隊以最後一位隊員達到其最高分的時間計）。
+
+**組隊規則**（伺服器端強制）：
+- 建立或加入小隊前，必須**已加官方帳號好友**（n8n 用 Messaging API 查詢，非好友會回 `not_friend`）。
+- 每人只能在一隊，加入後不能更換或退出；隊長也是隊員。
+- 隊名自動產生（「隊長遮蔽名稱＋的＋動物＋隊」，例如「林*華的阿柴隊」），不開放自訂，免審核不當名稱。
+- 隊伍代碼由 n8n Crypto 節點產生 16 碼隨機字串，猜不到。
+- 若兩人幾乎同時加入造成超過 5 人，只計算最早加入的 5 位，第 6 位會被視為未入隊、可另外加入或建立別隊。
+
+```
+開局   ─▶ POST /xmas/session ─▶ 向 LINE 驗證 ID Token ─▶ 簽發場次憑證
+結束   ─▶ POST /xmas/score   ─▶ 驗證 ─▶ 讀取成績與隊員 ─▶ 重算分數 ─▶ 寫入 xmas_scores ─▶ 回傳個人與小隊排行
+小隊   ─▶ POST /xmas/team    ─▶ 驗證 ─▶ 查好友 ─▶ 產生隊伍代碼 ─▶ 讀取隊員與成績
+                               ─▶ 查詢／建立／加入 ─▶ 寫入 xmas_members ─▶ 回傳小隊資料
+```
+
+**防作弊**：與搗蛋夜相同（HMAC 場次憑證、一次性編號、遊戲時間至少約 30 秒、伺服器依接取紀錄重算分數），連點檢查改成「一秒內接到超過 6 個就拒絕」（物件掉落有間隔，正常不可能）。頒獎前請人工檢查前幾名的個人紀錄，以及前幾名小隊的成員（例如同一時段大量新好友加入同一隊、隊員分數異常接近）。
+
+### 設定步驟
+1. **LIFF 權限**：見〈二〉的 Circle 聖誕禮物雨設定（`openid`、`profile`、shareTargetPicker、Add friend option）。
+2. **Channel ID**：LIFF 所在的 LINE Login channel 的 Channel ID，填到 n8n 三個「LINE Verify」節點（session／score／team）的 `client_id`。這個 LINE Login channel 必須和官方帳號的 Messaging API channel 在**同一個 Provider** 底下，好友查詢與推播通知才查得到同一個 userId。
+3. **建立 Data Tables**（名稱與欄位要完全一致）：
+   - **`xmas_scores`**：欄位同〈三之一〉的 `halloween_scores`（`playedAt`、`type`、`userId`、`name`、`score`、`hits`、`bad`、`bestCombo`、`status`、`reason`、`nonce`；分數類為 Number，其餘 String）。
+   - **`xmas_members`**：全部 String：`joinedAt`、`userId`、`name`、`teamCode`、`teamName`、`role`（`leader`／`member`）、`animal`。
+   - （選用）**`xmas_opens`**：同 `halloween_opens` 的 5 個欄位。
+4. **憑證**（n8n → Credentials）：
+   - **Crypto**：可沿用搗蛋夜的 HMAC 憑證，或另建一個；給 **Sign Session (HMAC)**、**Check Session (HMAC)** 兩個節點用（兩個要選**同一個**）。**Generate Team Code** 節點不需要憑證。
+   - **Header Auth**（好友查詢用）：Name 填 `Authorization`，Value 填 `Bearer <官方帳號的 Channel access token>`，命名例如 `LINE OA Bot Token`，選到 **Check Friendship** 節點。這個 token 只存在 n8n 憑證裡，**不要**寫進 workflow JSON 或 repo。
+5. **匯入 workflow**：`n8n/christmas-leaderboard.json`，設定上面的憑證與 `client_id` 後 **Activate**。（選用）匯入 `n8n/christmas-opens.json`，`LINE Verify (open)` 的 `client_id` 同上，**Activate**。
+6. **遊戲端設定** `christmas/js/event.js`：
+   - `api`：Webhook Production URL 去掉最後的 `/session`，例如 `https://你的帳號.app.n8n.cloud/webhook/xmas`
+   - `friendUrl`：官方帳號加好友連結，例如 `https://line.me/R/ti/p/@你的帳號`（非好友時小隊區塊會顯示「加入好友」按鈕）
+   - `prizes.solo`／`prizes.team`：個人與小隊第一名的禮物名稱
+7. **Circle logo**：用正式的 logo SVG 覆蓋 `christmas/img/circle-logo.svg`（檔名不變）。禮物盒以 `<image>` 載入，SVG 裡的腳本不會被執行。
+8. **活動辦法**寫在 `christmas/index.html` 的 `buildRules()`，請依實際做法調整（通知期限、資料刪除時間等）。
+
+**要兩邊一起改的設定**（`event.js` ↔ n8n Code 節點）：
+| 設定 | 遊戲端 | n8n |
+|---|---|---|
+| 活動期間 | `event.js` 的 `start`／`end`／`label` | **Prepare Session**、**Validate & Rank**、**Team Logic** 的 `EVENT_START`／`EVENT_END` |
+| 計分難度 | `event.js` 的 `types` | **Validate & Rank**、**Team Logic** 的 `EVENT_TYPES` |
+| 隊伍人數 | `event.js` 的 `teamSize` | **Validate & Rank**、**Team Logic** 的 `TEAM_SIZE` |
+| 掉落物分數 | `items.js` 的 `points`／`good` | **Validate & Rank** 的 `ITEMS` |
+| 可選動物 | `animals.js` 的 key 與 `team` | **Team Logic** 的 `ANIMALS` |
+
+### 錯誤代碼
+成績上傳的代碼同〈三之一〉（`out_of_window`、`invalid_token`、`HTTP_404`、`HTTP_500`、`network`、`no_session`）。小隊區塊另有：
+
+| 代碼 | 畫面顯示 | 原因 |
+|---|---|---|
+| `not_friend` | 要先加入官方帳號好友 | 尚未加好友；或 **Check Friendship** 的 Header Auth token 錯誤（會被當成非好友） |
+| `in_team` | 你已經在一支小隊裡了 | 每人只能一隊 |
+| `team_full` | 這支小隊已經滿 5 人 | — |
+| `no_team` | 找不到這支小隊 | 邀請連結不完整 |
+| `bad_animal` | 請先選一位動物夥伴 | `animals.js` 與 **Team Logic** 的 `ANIMALS` 不一致 |
+| `code_error` | 操作失敗 | 隊伍代碼產生失敗（看 **Generate Team Code** 節點），請再按一次 |
+
+### 活動結束後
+1. **個人獎**：`xmas_scores` 篩 `status = ok`、`type = normal`，以 `userId` 取每人最高分，依 `score` 由高到低、`playedAt` 由早到晚排序，第一名得獎。
+2. **小隊獎**：`xmas_members` 依 `teamCode` 分組，每隊依 `joinedAt` 取最早的 5 位（同一 `userId` 只認最早一筆），加總每位隊員在上一步的最高分；總分最高者得獎（同分以「隊員最高分的最晚時間」較早者為準）。遊戲結算畫面「小隊」分頁的排名即為同一套計算。
+3. 人工檢查前幾名個人與小隊的紀錄是否合理。
+4. 用 Messaging API 推播通知得獎者（小隊獎要通知全隊每位隊員；隊員都已加好友）。推播前請先確認名單。
+5. 依活動辦法的承諾刪除 `xmas_scores`、`xmas_members`、`xmas_opens` 資料。
 
 ---
 

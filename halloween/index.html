@@ -299,7 +299,7 @@
           '須在 LINE 中開啟遊戲，並加入本官方帳號好友，以便通知得獎。',
           '得獎者於活動結束後 7 天內以 LINE 訊息通知。',
           '系統會自動檢查異常成績；主辦單位保留取消異常成績及調整活動辦法的權利。',
-          '參加即同意蒐集你的 LINE 顯示名稱與使用者識別碼，僅用於排名與聯絡得獎者，活動結束後刪除。',
+          '參加即同意蒐集你的 LINE 顯示名稱與使用者識別碼，僅用於排名、聯絡得獎者與統計參與人數，活動結束後刪除。',
         ];
         el.eventRules.innerHTML = '';
         rules.forEach((t) => {
@@ -646,6 +646,7 @@
         currentType = window.AppLiff.getType();
         buildDiff();
         el.btnClose.hidden = window.AppLiff.standalone;
+        Ev.logOpen();
       });
       buildRules();
       buildDiff();

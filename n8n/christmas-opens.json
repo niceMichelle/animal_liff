@@ -1,0 +1,208 @@
+{
+  "name": "Circle 聖誕禮物雨 · 開啟統計",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xmas/open",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "f697cb4a-fa90-4a60-b538-d67a41a7cae6",
+      "name": "Open Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1aadfa00-ebe8-45aa-b101-a8db968ef3ed"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/oauth2/v2.1/verify",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id_token",
+              "value": "={{ $json.body.idToken || '-' }}"
+            },
+            {
+              "name": "client_id",
+              "value": "YOUR_LINE_LOGIN_CHANNEL_ID"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "feae08f9-392c-4578-b83b-01c14850e925",
+      "name": "LINE Verify (open)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 每次開啟遊戲記一筆。沒有 LINE 身分（外部瀏覽器、未登入）時 userId 留空。\nconst req = $('Open Webhook').first().json.body || {};\nconst v = $input.first().json;\nconst userId = v.statusCode === 200 && v.body && v.body.sub ? v.body.sub : '';\nconst clip = (x, n) => String(x == null ? '' : x).slice(0, n);\n\nreturn [{ json: {\n  openedAt: new Date().toISOString(),\n  userId,\n  src: clip(req.src, 40),         // 連結上的 ?src=（richmenu、fb、ig…），沒有就是空白\n  type: clip(req.type, 10),       // 開啟時帶的難度（練習／挑戰）\n  context: clip(req.context, 20), // utou、group、external、browser…\n} }];\n"
+      },
+      "id": "c1e90473-f510-470f-b9a1-e08487e2ea70",
+      "name": "Build Open Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "xmas_opens"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "943387db-079a-4a6a-9a05-21366783a45a",
+      "name": "Insert Open (Data Table)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "opens"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a513ce05-f61f-43ed-86aa-28d5f3969b59",
+      "name": "Append Open (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      },
+      "id": "a19b5db8-bf43-4358-b339-a114ca1a894b",
+      "name": "Respond Open",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Open Webhook": {
+      "main": [
+        [
+          {
+            "node": "LINE Verify (open)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LINE Verify (open)": {
+      "main": [
+        [
+          {
+            "node": "Build Open Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Open Row": {
+      "main": [
+        [
+          {
+            "node": "Insert Open (Data Table)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Open (Data Table)": {
+      "main": [
+        [
+          {
+            "node": "Append Open (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Open (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Respond Open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

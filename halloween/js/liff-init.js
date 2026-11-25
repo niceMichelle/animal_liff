@@ -2,38 +2,44 @@
 // 與其他 App 相同，只是讀 HALLOWEEN_DIFFICULTY。非 LINE 環境（瀏覽器直開）會 fallback 成 standalone。
 
 // ⬇️ 在 LINE Developers Console 為「Circle 搗蛋夜」建立 LIFF App 後，把這裡換成該 LIFF ID。
-const LIFF_ID = '2005860539-TAEycLB5';
+const LIFF_ID = 'YOUR_HALLOWEEN_LIFF_ID';
 
 window.AppLiff = {
   ready: false,
   standalone: true,
   profile: null,
 
-  // 從一段字串取出 type，可吃 "?type=hard"、"type=hard"、"/?type=hard"、"/path?type=hard"。
-  _readType(s) {
+  // 從一段字串取出參數，可吃 "?type=hard"、"type=hard"、"/?type=hard"、"/path?type=hard"。
+  _readParam(s, name) {
     if (!s) return null;
     const i = s.indexOf('?');
     const q = i >= 0 ? s.slice(i + 1) : s;
-    return new URLSearchParams(q).get('type');
+    return new URLSearchParams(q).get(name);
   },
 
-  // 解析出「明確指定」的 type（合法才回傳，否則 null）。
+  // 讀網址參數（?type=、?src= 等）。
   // 透過 https://liff.line.me/{id}?type=hard 進入時，LINE 會把原始 query 包進 liff.state。
-  _rawType() {
+  param(name) {
     const params = new URLSearchParams(window.location.search);
-    let t = params.get('type');
+    let v = params.get(name);
 
-    if (!t) {
+    if (!v) {
       const state = params.get('liff.state');
       if (state) {
         let decoded = state;
         try { decoded = decodeURIComponent(state); } catch (_) { /* 保留原值 */ }
-        t = this._readType(decoded);
+        v = this._readParam(decoded, name);
       }
     }
-    if (!t && window.location.hash) {
-      t = this._readType(window.location.hash.replace(/^#/, ''));
+    if (!v && window.location.hash) {
+      v = this._readParam(window.location.hash.replace(/^#/, ''), name);
     }
+    return v || null;
+  },
+
+  // 解析出「明確指定」的 type（合法才回傳，否則 null）。
+  _rawType() {
+    const t = this.param('type');
     return (t && window.HALLOWEEN_DIFFICULTY[t]) ? t : null;
   },
 
@@ -74,6 +80,12 @@ window.AppLiff = {
       this.standalone = true;
       this.ready = true;
     }
+  },
+
+  // 從 LINE 的哪裡開啟：utou（一對一聊天）、group、room、external（外部瀏覽器）、none…
+  context() {
+    if (this.standalone || !window.liff || typeof window.liff.getContext !== 'function') return 'browser';
+    try { const c = window.liff.getContext(); return (c && c.type) || 'unknown'; } catch (_) { return 'unknown'; }
   },
 
   // 活動排行榜用來證明玩家身分（伺服器會向 LINE 驗證）。

@@ -10,13 +10,13 @@ window.HALLOWEEN_EVENT = {
   prizeOrder: ['hard', 'normal'],      // 每人限領一份：同時是多個難度第一名時，依此順序只頒第一個，其餘由下一名遞補
   // ⬇️ 各難度第一名的禮物名稱（會顯示在橫幅與活動辦法）
   prizes: {
-    normal: 'JELLYCAT歡樂小蜜蜂(16cm)',            // ⬅️ 「標準」第一名的禮物
-    hard: 'Circle暖心戒',              // ⬅️ 「惡夢」第一名的禮物
+    normal: '萬聖節神秘禮物',            // ⬅️ 「標準」第一名的禮物
+    hard: '萬聖節神秘禮物',              // ⬅️ 「惡夢」第一名的禮物
   },
 
   // ⬇️ n8n Webhook 的網址前綴（不含最後的 /session、/score），
   //    例如 'https://你的帳號.app.n8n.cloud/webhook/halloween'
-  api: 'https://circle--n8n--cg72dwtmgvbz.code.run/webhook/halloween',
+  api: 'YOUR_N8N_WEBHOOK_BASE',
 };
 
 window.HalloweenEvent = {
@@ -56,6 +56,26 @@ window.HalloweenEvent = {
     try { data = await res.json(); } catch (_) { /* 非 JSON 回應 */ }
     if (!res.ok || !data || data.error) throw new Error((data && data.error) || ('HTTP ' + res.status));
     return data;
+  },
+
+  // 記錄一次開啟（統計多少人點開遊戲）。失敗也不影響遊戲，不等回應。
+  // 來源可在連結加 ?src=richmenu、?src=fb、?src=ig 等區分。
+  logOpen() {
+    const liff = window.AppLiff;
+    if (!this.configured() || !liff.ready) return; // 正跳轉去 LINE 登入時不記，回來後才記一次
+    try {
+      fetch(window.HALLOWEEN_EVENT.api + '/open', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          idToken: liff.idToken() || '',
+          src: String(liff.param('src') || '').slice(0, 40),
+          type: liff.getType(),
+          context: liff.context(),
+        }),
+      }).catch(() => { /* 統計失敗不影響遊戲 */ });
+    } catch (_) { /* 同上 */ }
   },
 
   // 開局時向伺服器領一張場次憑證（記錄開始時間，防止重複上傳與縮短時間）

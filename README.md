@@ -38,7 +38,8 @@ Line_Liff/
 ├── christmas/                 # Circle 聖誕禮物雨（季節限定小遊戲：接禮物＋個人/小隊排行榜）
 │   ├── index.html             # LIFF 進入點（故事 / 開始 / 遊戲 / 結算）＋ 動物園小隊
 │   ├── css/style.css          # 雪夜視覺：深藍、雪白、聖誕紅綠、燭光金
-│   ├── img/circle-logo.svg    # 禮物盒上的 Circle logo（目前是佔位圖，請換成正式檔）
+│   ├── img/circle-logo.svg    # 禮物盒上的 Circle logo
+│   ├── img/Steve.png          # 故事主持人：導覽員史蒂夫的頭像（檔名分大小寫）
 │   └── js/
 │       ├── items.js           # 掉落物：Circle 禮物、拐杖糖、金鈴鐺（加分）；煤炭、雪球（扣分）
 │       ├── animals.js         # 可選的動物夥伴（熱血阿柴、驚驚小兔、霸氣獅王、碎碎念阿浣）與故事主持人史蒂夫
@@ -310,7 +311,7 @@ LINE Webhook → Build Breathing Menu (Code) → LINE Reply (Flex)
    - `api`：Webhook Production URL 去掉最後的 `/session`，例如 `https://你的帳號.app.n8n.cloud/webhook/xmas`
    - `friendUrl`：官方帳號加好友連結，例如 `https://line.me/R/ti/p/@你的帳號`（非好友時小隊區塊會顯示「加入好友」按鈕）
    - `prizes.solo`／`prizes.team`：個人與小隊第一名的禮物名稱
-7. **Circle logo**：用正式的 logo SVG 覆蓋 `christmas/img/circle-logo.svg`（檔名不變）。禮物盒以 `<image>` 載入，SVG 裡的腳本不會被執行。
+7. **圖片**：`christmas/img/circle-logo.svg` 是 Circle logo、`christmas/img/Steve.png` 是史蒂夫頭像，要換圖時直接覆蓋（檔名不變，GitHub Pages 檔名分大小寫）。禮物盒以 `<image>` 載入，SVG 裡的腳本不會被執行。
 8. **活動辦法**寫在 `christmas/index.html` 的 `buildRules()`，請依實際做法調整（通知期限、資料刪除時間等）。
 
 **要兩邊一起改的設定**（`event.js` ↔ n8n Code 節點）：

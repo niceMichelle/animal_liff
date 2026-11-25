@@ -312,7 +312,12 @@
       }
       function openStory() {
         storyStep = 0;
-        el.storyAvatar.innerHTML = Art.steve;
+        if (!el.storyAvatar.firstChild) {
+          const img = document.createElement('img');
+          img.src = Art.steve;
+          img.alt = '';
+          el.storyAvatar.appendChild(img);
+        }
         renderStory();
         el.story.hidden = false;
         el.btnStoryNext.focus();

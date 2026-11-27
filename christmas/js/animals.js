@@ -6,7 +6,7 @@
 // ⚠️ key 若要增減，n8n「Team Logic」節點的 ANIMALS 也要一起改（隊名會用到）。
 
 window.XMAS_ANIMALS = {
-  // 熱血阿柴：橘毛、白色豆豆眉、瞇眼皺眉、白色大臉頰、紅圍巾
+  // 熱血阿柴：橘毛、白色豆豆眉、圓眼睛、皺眉嘴、白色大臉頰、紅圍巾
   shiba: {
     name: '熱血阿柴',
     team: '阿柴',
@@ -21,7 +21,10 @@ window.XMAS_ANIMALS = {
       <path d="M24 90 C30 85 40 88 46 83 L54 83 C60 88 70 85 76 90 C76 101 64 108 50 107 C36 108 24 101 24 90 Z" fill="#ffffff"/>
       <ellipse cx="42" cy="74" rx="3.6" ry="5" transform="rotate(-25 42 74)" fill="#ffffff"/>
       <ellipse cx="58" cy="74" rx="3.6" ry="5" transform="rotate(25 58 74)" fill="#ffffff"/>
-      <path d="M34 80 Q39 84 44 81 M56 81 Q61 84 66 80" fill="none" stroke="#5a3420" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="40" cy="81.5" rx="3.4" ry="3.8" fill="#4a2e22"/>
+      <ellipse cx="60" cy="81.5" rx="3.4" ry="3.8" fill="#4a2e22"/>
+      <circle cx="41.2" cy="80.2" r="1.2" fill="#ffffff"/>
+      <circle cx="61.2" cy="80.2" r="1.2" fill="#ffffff"/>
       <path d="M44.5 87 Q50 84.5 55.5 87 Q54 92.5 50 92.5 Q46 92.5 44.5 87 Z" fill="#4a2e22"/>
       <path d="M43 99 Q46.5 94.5 50 96.5 Q53.5 94.5 57 99" fill="none" stroke="#5a3420" stroke-width="1.8" stroke-linecap="round"/>`,
   },
@@ -49,7 +52,7 @@ window.XMAS_ANIMALS = {
       <ellipse cx="65" cy="93" rx="3.6" ry="2.2" fill="#f4b8c4" opacity=".7"/>`,
   },
 
-  // 霸氣獅王：火焰般的橘色鬃毛、黃色圓角方臉、張大嘴吼叫
+  // 霸氣獅王：蓬蓬的火焰狀橘色鬃毛（兩層）、黃色圓角方臉、張大嘴吼叫
   lion: {
     name: '霸氣獅王',
     team: '獅王',
@@ -58,8 +61,9 @@ window.XMAS_ANIMALS = {
     line: '#d39410',
     scarf: '#2f8f5b',
     head: `
-      <path d="M50.0 55.5 L58.0 64.5 L70.3 62.4 L70.3 74.1 L81.1 79.9 L73.1 88.8 L77.4 99.7 L65.1 101.7 L60.8 112.7 L50.0 106.8 L39.2 112.7 L34.9 101.7 L22.6 99.7 L26.9 88.8 L18.9 79.9 L29.7 74.1 L29.7 62.4 L42.0 64.5 Z" fill="#ea8a35" stroke="#ea8a35" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M66 66 l5 -5 M73 80 l6 -1 M27 76 l-5 -3" stroke="#f2ab6a" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M50.0 51.0 L57.1 60.0 L68.2 54.9 L69.7 65.7 L82.3 65.7 L77.8 75.9 L88.9 80.9 L79.5 88.1 L86.7 97.1 L74.4 99.6 L76.0 110.5 L63.8 107.8 L59.4 118.1 L50.0 110.8 L40.6 118.1 L36.2 107.8 L24.0 110.5 L25.6 99.6 L13.3 97.1 L20.5 88.1 L11.1 80.9 L22.2 75.9 L17.7 65.7 L30.3 65.7 L31.8 54.9 L42.9 60.0 Z" fill="#e07a28" stroke="#e07a28" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M53.8 57.3 L58.5 64.8 L67.6 62.1 L68.0 70.7 L77.5 72.1 L73.3 79.9 L81.0 85.0 L73.3 90.2 L77.4 98.0 L67.9 99.3 L67.6 108.0 L58.5 105.2 L53.7 112.7 L47.1 106.4 L39.0 111.1 L36.3 102.8 L26.8 103.5 L28.7 95.0 L19.9 91.6 L26.0 85.0 L19.9 78.3 L28.8 74.9 L26.8 66.5 L36.4 67.2 L39.0 58.9 L47.1 63.6 Z" fill="#ea8a35" stroke="#ea8a35" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M68 62 l6 -5 M78 80 l7 -1 M74 98 l6 3 M22 74 l-6 -3 M24 96 l-6 3 M44 56 l-2 -5" stroke="#f2ab6a" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M35 68 l-2 -7 l5 4 Z M65 68 l2 -7 l-5 4 Z" fill="#f0b51d"/>
       <rect x="29" y="66" width="42" height="38" rx="16" fill="#f0b51d"/>
       <path d="M38 75 l7 -1.5 M55 74.5 l7 1.5" stroke="#6b3a1f" stroke-width="2.6" stroke-linecap="round"/>
@@ -108,12 +112,11 @@ function scarfOf(a) {
 }
 
 window.XmasArt = {
-  // 動物雙手把聖誕襪高舉過頭，襪口朝上接禮物。接到東西時襪子（.sock）鼓起來的動畫由 CSS 控制
+  // 動物雙手在襪子底下把聖誕襪托在頭頂上，襪口朝上接禮物。接到東西時襪子（.sock）鼓起來的動畫由 CSS 控制
   catcher(key) {
     const a = animalOf(key);
     return `
       <svg viewBox="0 0 100 120" aria-hidden="true">
-        <path d="M30 86 C22 70 18 40 22 22 M70 86 C78 70 82 40 78 22" fill="none" stroke="${a.fur}" stroke-width="9" stroke-linecap="round"/>
         <g class="sock">
           <path d="M26 18 H74 V40 C74 46 78 50 86 52 C96 55 94 70 82 70 H56 C38 70 28 60 26 48 Z" fill="#d9283f" stroke="#7d0f22" stroke-width="2" stroke-linejoin="round"/>
           <path d="M40 34 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4" fill="none" stroke="#2f8f5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -123,9 +126,10 @@ window.XmasArt = {
           <circle cx="28" cy="10" r="2" fill="#e9e3d6"/><circle cx="44" cy="17" r="2" fill="#e9e3d6"/>
           <circle cx="60" cy="11" r="2" fill="#e9e3d6"/><circle cx="72" cy="17" r="2" fill="#e9e3d6"/>
         </g>
-        <ellipse cx="21" cy="18" rx="7" ry="6" fill="${a.fur}" stroke="${a.line}" stroke-width="1.4"/>
-        <ellipse cx="79" cy="18" rx="7" ry="6" fill="${a.fur}" stroke="${a.line}" stroke-width="1.4"/>
+        <path d="M30 84 L21 59 M70 84 L80 66" fill="none" stroke="${a.fur}" stroke-width="8" stroke-linecap="round"/>
         ${a.head}
+        <ellipse cx="21" cy="56" rx="6.5" ry="5.5" fill="${a.fur}" stroke="${a.line}" stroke-width="1.4"/>
+        <ellipse cx="80" cy="64" rx="6.5" ry="5.5" fill="${a.fur}" stroke="${a.line}" stroke-width="1.4"/>
         ${scarfOf(a)}
         <path d="M60 110 L64 120 L70 118 L66 108 Z" fill="${a.scarf}" stroke="${a.line}" stroke-width="1.2"/>
       </svg>`;

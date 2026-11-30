@@ -1,7 +1,7 @@
 // 可選的動物夥伴（純外觀，不影響分數）。名稱與代表色取自 Circle 動物園的動物夥伴
 // （N8N_Rag/workflow_f_animal_companion.json），造型與配色依官方角色卡繪製（扁平、無黑框）。新增動物只要在這裡加一筆。
 // team：隊伍名稱用的短名（例「林*華的阿柴隊」）；color：介面點綴色（選動物的框）；
-// fur：手臂與手掌的毛色；line：手掌與圍巾的細描邊；scarf：圍巾顏色；
+// fur：主要毛色；line：圍巾的細描邊；scarf：圍巾顏色；
 // head：頭部 SVG 片段（座標配合 catcher() 的 viewBox 0 0 100 120，頭的中心約在 50,85）。
 // ⚠️ key 若要增減，n8n「Team Logic」節點的 ANIMALS 也要一起改（隊名會用到）。
 
@@ -112,7 +112,7 @@ function scarfOf(a) {
 }
 
 window.XmasArt = {
-  // 動物雙手在襪子底下把聖誕襪托在頭頂上，襪口朝上接禮物。接到東西時襪子（.sock）鼓起來的動畫由 CSS 控制
+  // 動物頭頂著聖誕襪（不畫手），襪口朝上接禮物。接到東西時襪子（.sock）鼓起來的動畫由 CSS 控制
   catcher(key) {
     const a = animalOf(key);
     return `
@@ -126,10 +126,7 @@ window.XmasArt = {
           <circle cx="28" cy="10" r="2" fill="#e9e3d6"/><circle cx="44" cy="17" r="2" fill="#e9e3d6"/>
           <circle cx="60" cy="11" r="2" fill="#e9e3d6"/><circle cx="72" cy="17" r="2" fill="#e9e3d6"/>
         </g>
-        <path d="M30 84 L21 59 M70 84 L80 66" fill="none" stroke="${a.fur}" stroke-width="8" stroke-linecap="round"/>
         ${a.head}
-        <ellipse cx="21" cy="56" rx="6.5" ry="5.5" fill="${a.fur}" stroke="${a.line}" stroke-width="1.4"/>
-        <ellipse cx="80" cy="64" rx="6.5" ry="5.5" fill="${a.fur}" stroke="${a.line}" stroke-width="1.4"/>
         ${scarfOf(a)}
         <path d="M60 110 L64 120 L70 118 L66 108 Z" fill="${a.scarf}" stroke="${a.line}" stroke-width="1.2"/>
       </svg>`;

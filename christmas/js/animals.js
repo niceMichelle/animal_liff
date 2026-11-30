@@ -117,12 +117,12 @@ function scarfOf(a) {
 }
 
 window.XmasArt = {
-  // 動物頭頂著聖誕襪（不畫手），襪口朝上接禮物。接到東西時襪子（.sock）鼓起來的動畫由 CSS 控制
+  // 動物頭頂著聖誕襪（不畫手），襪口朝上接禮物。接到東西時襪子（.sock）鼓起來、魔法大襪子時外層（.sock-wrap）變寬，動畫都由 CSS 控制
   catcher(key) {
     const a = animalOf(key);
     return `
       <svg viewBox="0 0 100 120" aria-hidden="true">
-        <g class="sock">
+        <g class="sock-wrap"><g class="sock">
           <path d="M26 18 H74 V40 C74 46 78 50 86 52 C96 55 94 70 82 70 H56 C38 70 28 60 26 48 Z" fill="#d9283f" stroke="#7d0f22" stroke-width="2" stroke-linejoin="round"/>
           <path d="M40 34 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4" fill="none" stroke="#2f8f5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M34 52 l5 5 M44 56 l5 5 M58 58 l5 5" stroke="#ffd7dc" stroke-width="2" stroke-linecap="round" opacity=".55"/>
@@ -130,7 +130,7 @@ window.XmasArt = {
           <rect x="20" y="6" width="60" height="16" rx="8" fill="#fffaf0" stroke="#d8d2c4" stroke-width="2"/>
           <circle cx="28" cy="10" r="2" fill="#e9e3d6"/><circle cx="44" cy="17" r="2" fill="#e9e3d6"/>
           <circle cx="60" cy="11" r="2" fill="#e9e3d6"/><circle cx="72" cy="17" r="2" fill="#e9e3d6"/>
-        </g>
+        </g></g>
         ${a.head}
         ${scarfOf(a)}
         <path d="M60 110 L64 120 L70 118 L66 108 Z" fill="${a.scarf}" stroke="${a.line}" stroke-width="1.2"/>

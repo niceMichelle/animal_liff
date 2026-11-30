@@ -1,13 +1,16 @@
 // 接禮物引擎：掉落物件、計時、判定接到／漏接、計分、Combo、暫停/繼續。
 // 不碰 DOM，只透過 on.* 回呼通知介面；介面每一幀用 setBasket(x) 告訴引擎聖誕襪的位置。
 //   spawn(item)              新物件開始掉落：{ id, key, x, fall }（x：0～1 畫面寬度比例；fall：掉到聖誕襪的毫秒）
-//   caught(info)             接到物件：{ id, key, good, delta, combo, mult, score }
-//   missed(item)             物件掉過聖誕襪沒接到：{ id, key, good }（好物件漏接會讓 Combo 歸零）
+//   caught(info)             接到物件：{ id, key, good, delta, combo, mult, score, power?, shielded? }
+//                            （power：接到的是道具；shielded：壞物件被暖暖帽擋下，不扣分、Combo 不斷）
+//   missed(item)             物件掉過聖誕襪沒接到：{ id, key, good, power? }（好物件漏接會讓 Combo 歸零；道具漏接沒影響）
 //   tick(secondsLeft)        剩餘秒數變動時
 //   end(summary)             時間到：{ score, hits, bad, missed, bestCombo, log }
 //
 // items() 回傳空中所有物件與目前進度（y：0 頂端 → 1 聖誕襪），讓介面畫位置。
-// log 是本局的接取紀錄 [{ t: 遊戲內毫秒, k: 物件, x?: 1 表示好物件漏接 }]，
+// effects() 回傳道具效果 { bigLeft: 大襪子剩餘毫秒, shield: 是否有暖暖帽 }。
+// 道具（items 中 power: true）不進一般抽籤，每局依 config.powers 固定出現次數，時間在 powerFrom～powerTo 間隨機。
+// log 是本局的接取紀錄 [{ t: 遊戲內毫秒, k: 物件, x?: 1 表示好物件漏接 }]（道具只記接到的），
 // 活動排行榜的伺服器端會用它重算分數，確認與上傳的分數一致。
 
 class CatchGame {
@@ -17,8 +20,9 @@ class CatchGame {
     this.on = on;
 
     const keys = Object.keys(items);
-    this.goodKeys = keys.filter((k) => items[k].good);
-    this.badKeys = keys.filter((k) => !items[k].good);
+    this.powerKeys = keys.filter((k) => items[k].power);
+    this.goodKeys = keys.filter((k) => !items[k].power && items[k].good);
+    this.badKeys = keys.filter((k) => !items[k].power && !items[k].good);
 
     this.running = false;
     this.paused = false;
@@ -32,7 +36,10 @@ class CatchGame {
     this.lastX = 0.5;
     this.score = 0;
     this.combo = 0;
-    this.stats = { hits: 0, bad: 0, missed: 0, bestCombo: 0 };
+    this.stats = { hits: 0, bad: 0, missed: 0, bestCombo: 0, powers: 0, blocked: 0 };
+    this.powerPlan = this._planPowers();   // [{ at: 出現的遊戲內毫秒, key }]，由早到晚
+    this.bigUntil = 0;                     // 魔法大襪子效果結束的遊戲內毫秒
+    this.shield = false;                   // 暖暖帽：擋下下一個壞物件
     this.log = [];
     this.startAt = 0;
     this.pausedAt = 0;
@@ -106,8 +113,18 @@ class CatchGame {
     return this.falling.map((f) => ({ id: f.id, key: f.key, x: f.x, y: (now - f.born) / f.fall }));
   }
 
+  // 道具效果（給介面畫狀態）
+  effects() {
+    return { bigLeft: Math.max(0, this.bigUntil - this.elapsed()), shield: this.shield };
+  }
+
   _loop() {
     const now = this.elapsed();
+
+    // 時間到了的道具：開始掉落（不受同時掉落數量限制）
+    while (this.powerPlan.length && this.powerPlan[0].at <= now) {
+      this._drop(this.powerPlan.shift().key);
+    }
 
     // 掉到聖誕襪高度的物件：判定接到或漏接
     const landed = this.falling.filter((f) => now - f.born >= f.fall);
@@ -160,6 +177,37 @@ class CatchGame {
     return x;
   }
 
+  // 排好本局每個道具出現的時間：各道具次數固定，時間隨機，彼此至少相隔 4 秒
+  _planPowers() {
+    const list = [];
+    Object.entries(this.cfg.powers || {}).forEach(([key, n]) => {
+      if (!this.defs[key] || !this.defs[key].power) return;
+      for (let i = 0; i < n; i++) list.push(key);
+    });
+    const from = this.cfg.powerFrom || 0;
+    const to = this.cfg.powerTo || from;
+    for (let tries = 0; tries < 30; tries++) {
+      const plan = list.map((key) => ({ key, at: Math.round(from + Math.random() * (to - from)) }))
+        .sort((a, b) => a.at - b.at);
+      if (plan.every((p, i) => i === 0 || p.at - plan[i - 1].at >= 4000) || tries === 29) return plan;
+    }
+    return [];
+  }
+
+  // 讓一個物件開始掉落
+  _drop(key) {
+    const fall0 = this._lerp(this.cfg.fallStart, this.cfg.fallEnd);
+    const item = {
+      id: this.nextId++,
+      key,
+      x: this._pickX(),
+      born: this.elapsed(),
+      fall: Math.round(fall0 * this.defs[key].fallMul),
+    };
+    this.falling.push(item);
+    this.on.spawn && this.on.spawn({ id: item.id, key, x: item.x, fall: item.fall });
+  }
+
   _spawn() {
     if (!this.running || this.paused) return;
 
@@ -167,16 +215,7 @@ class CatchGame {
     const remain = this.cfg.duration * 1000 - this.elapsed();
     const fall0 = this._lerp(this.cfg.fallStart, this.cfg.fallEnd);
     if (this.falling.length < this.cfg.maxFalling && remain > fall0 * 0.9) {
-      const key = this._pickKey();
-      const item = {
-        id: this.nextId++,
-        key,
-        x: this._pickX(),
-        born: this.elapsed(),
-        fall: Math.round(fall0 * this.defs[key].fallMul),
-      };
-      this.falling.push(item);
-      this.on.spawn && this.on.spawn({ id: item.id, key, x: item.x, fall: item.fall });
+      this._drop(this._pickKey());
     }
 
     const gap = this._lerp(this.cfg.gapStart, this.cfg.gapEnd) * (0.8 + Math.random() * 0.4);
@@ -186,7 +225,25 @@ class CatchGame {
   _land(f) {
     const def = this.defs[f.key];
     const t = Math.round(f.born + f.fall);
-    const inside = Math.abs(f.x - this.basketX) <= this.cfg.catchW;
+    const big = t < this.bigUntil;
+    const inside = Math.abs(f.x - this.basketX) <= this.cfg.catchW * (big ? (this.cfg.bigMul || 1) : 1);
+
+    // 道具：沒接到沒關係；接到不加分、不影響 Combo，只開啟效果
+    if (def.power) {
+      if (!inside) {
+        this.on.missed && this.on.missed({ id: f.id, key: f.key, good: false, power: true });
+        return;
+      }
+      this.log.push({ t, k: f.key });
+      this.stats.powers++;
+      if (f.key === 'bigsock') this.bigUntil = t + (this.cfg.bigMs || 5000);
+      if (f.key === 'hat') this.shield = true;
+      this.on.caught && this.on.caught({
+        id: f.id, key: f.key, good: true, power: f.key, delta: 0,
+        combo: this.combo, mult: CatchGame.multiplier(this.combo), score: this.score,
+      });
+      return;
+    }
 
     if (!inside) {
       if (def.good) {
@@ -199,8 +256,15 @@ class CatchGame {
     }
 
     this.log.push({ t, k: f.key });
-    let delta, mult = 1;
-    if (def.good) {
+    let delta, mult = 1, shielded = false;
+    if (!def.good && this.shield) {
+      // 暖暖帽擋下：不扣分、Combo 保留，帽子用掉
+      this.shield = false;
+      this.stats.blocked++;
+      shielded = true;
+      delta = 0;
+      mult = CatchGame.multiplier(this.combo);
+    } else if (def.good) {
       this.combo++;
       this.stats.hits++;
       this.stats.bestCombo = Math.max(this.stats.bestCombo, this.combo);
@@ -216,7 +280,7 @@ class CatchGame {
     }
 
     this.on.caught && this.on.caught({
-      id: f.id, key: f.key, good: def.good, delta, combo: this.combo, mult, score: this.score,
+      id: f.id, key: f.key, good: def.good, delta, combo: this.combo, mult, score: this.score, shielded,
     });
   }
 

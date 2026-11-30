@@ -94,7 +94,13 @@
           <span class="hud-label">分數</span>
           <span class="hud-num" id="score">0</span>
         </div>
-        <div class="hud-combo" id="combo" aria-live="polite"></div>
+        <div class="hud-mid">
+          <div class="hud-combo" id="combo" aria-live="polite"></div>
+          <div class="hud-powers" aria-live="polite">
+            <span class="power-badge" id="badge-big" hidden>🧦 <b id="badge-big-sec">5</b></span>
+            <span class="power-badge" id="badge-shield" hidden>🎩 護盾</span>
+          </div>
+        </div>
         <div class="hud-time">
           <span class="hud-label">剩餘</span>
           <span class="hud-num" id="time">30</span>
@@ -205,6 +211,7 @@
         legend: $('legend'), pickOptions: $('pick-options'), diffOptions: $('diff-options'), diffDesc: $('diff-desc'),
         bestStart: $('best-start'), btnSound: $('btn-sound'), btnStory: $('btn-story'), btnStart: $('btn-start'),
         score: $('score'), combo: $('combo'), time: $('time'), timebar: $('timebar'),
+        badgeBig: $('badge-big'), badgeBigSec: $('badge-big-sec'), badgeShield: $('badge-shield'),
         field: $('field'), catcher: $('catcher'), countdown: $('countdown'), btnPause: $('btn-pause'),
         endDiff: $('end-diff'), endWho: $('end-who'), endScore: $('end-score'), endBadge: $('end-badge'),
         endTitle: $('end-title'), statHits: $('stat-hits'), statCombo: $('stat-combo'), statBad: $('stat-bad'),
@@ -339,11 +346,11 @@
         el.legend.innerHTML = '';
         Object.values(ITEMS).forEach((c) => {
           const li = document.createElement('li');
-          li.className = 'legend-item ' + (c.good ? 'is-good' : 'is-bad');
+          li.className = 'legend-item ' + (c.power ? 'is-power' : c.good ? 'is-good' : 'is-bad');
           li.innerHTML =
             '<span class="legend-icon" aria-hidden="true">' + c.svg + '</span>' +
             '<span class="legend-name">' + c.name + '</span>' +
-            '<span class="legend-pts">' + (c.good ? '+' : '−') + c.points + '</span>';
+            '<span class="legend-pts">' + (c.power ? c.desc : (c.good ? '+' : '−') + c.points) + '</span>';
           el.legend.appendChild(li);
         });
       }
@@ -417,6 +424,7 @@
           '計分難度：' + eventTypeNames() + '。個人排行榜以每位玩家自己的最高分排名。',
           '動物園小隊：每隊最多 ' + EVENT.teamSize + ' 人；每人只能加入一隊，加入後不能更換或退出。建立或加入小隊前，須先加入本官方帳號好友。',
           '小隊分數＝隊員各自最高分的加總；若因同時加入而超過 ' + EVENT.teamSize + ' 人，只計算最早加入的 ' + EVENT.teamSize + ' 位。',
+          '道具：每局各會掉下 1 個「魔法大襪子」（接到後 5 秒內聖誕襪變大、更好接）和「暖暖帽」（擋下下一個煤炭或雪球，不扣分、連續不中斷）；道具不加分，沒接到也不影響連續。',
           '同分時，依達到該分數的先後排名，越早達到者名次越前面（以伺服器收到成績的時間為準；小隊以最後一位隊員達到其最高分的時間計）。',
           '獎項：個人排行榜第一名獲得' + EVENT.prizes.solo + '；小隊排行榜第一名獲得' + EVENT.prizes.team + '。同一位玩家可同時獲得個人獎與小隊獎。',
           '須在 LINE 中開啟遊戲，並加入本官方帳號好友，以便通知得獎。',
@@ -624,6 +632,17 @@
         el.catcher.style.transform = 'translateX(' + (basket.x * view.w - view.cw / 2) + 'px)';
 
         if (game) {
+          // 道具效果：大襪子（剩餘秒數）、暖暖帽護盾
+          const fx = game.effects();
+          const bigOn = fx.bigLeft > 0;
+          el.catcher.classList.toggle('big', bigOn);
+          el.catcher.classList.toggle('shield', fx.shield);
+          el.badgeBig.hidden = !bigOn;
+          if (bigOn) el.badgeBigSec.textContent = Math.ceil(fx.bigLeft / 1000);
+          el.badgeShield.hidden = !fx.shield;
+        }
+
+        if (game) {
           const top = -view.item / 2;
           game.items().forEach((it) => {
             const d = drops.get(it.id);
@@ -643,7 +662,8 @@
 
       function addDrop(item) {
         const d = document.createElement('div');
-        d.className = 'drop' + (ITEMS[item.key].good ? '' : ' is-bad');
+        const def = ITEMS[item.key];
+        d.className = 'drop' + (def.power ? ' is-power' : def.good ? '' : ' is-bad');
         d.innerHTML = ITEMS[item.key].svg;
         d.style.transform = 'translate(' + (item.x * view.w - view.item / 2) + 'px,' + (-view.item) + 'px)';
         el.field.appendChild(d);
@@ -673,14 +693,18 @@
         drops.forEach((d) => d.remove());
         drops.clear();
         el.field.querySelectorAll('.pop').forEach((p) => p.remove());
-        el.catcher.classList.remove('gulp', 'ouch');
+        el.catcher.classList.remove('gulp', 'ouch', 'big', 'shield');
+        el.badgeBig.hidden = true;
+        el.badgeShield.hidden = true;
       }
 
       function popText(text, cls) {
         const s = document.createElement('span');
         s.className = 'pop ' + cls;
         s.textContent = text;
-        s.style.left = (basket.x * view.w) + 'px';
+        // 文字較長時往中間靠，避免在場地邊緣被切掉
+        const edge = cls === 'is-power' ? 0.3 : 0.1;
+        s.style.left = (Math.min(1 - edge, Math.max(edge, basket.x)) * view.w) + 'px';
         s.style.top = (view.catchY - view.ch * 0.6) + 'px';
         el.field.appendChild(s);
         setTimeout(() => s.remove(), 800);
@@ -716,7 +740,15 @@
             caught(info) {
               removeDrop(info.id, false);
               el.score.textContent = info.score;
-              if (info.good) {
+              if (info.power) {
+                flash('gulp');
+                sfx.power();
+                popText(info.power === 'bigsock' ? '聖誕襪變大！' : '暖暖帽護盾！', 'is-power');
+              } else if (info.shielded) {
+                flash('gulp');
+                sfx.block();
+                popText('暖暖帽擋住了！', 'is-power');
+              } else if (info.good) {
                 flash('gulp');
                 sfx.catch(info.combo);
                 popText('+' + info.delta, 'is-good');
@@ -735,7 +767,7 @@
             },
             missed(item) {
               removeDrop(item.id, true);
-              if (item.good) {
+              if (item.good && !item.power) {
                 sfx.miss();
                 setCombo(0, 1);
               }

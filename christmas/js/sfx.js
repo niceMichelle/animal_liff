@@ -67,6 +67,17 @@ class XmasSfx {
     this.tone(392, 0.14, { type: 'sine', volume: 0.06, slideTo: 300 });
   }
 
+  // 接到道具：往上爬的閃亮琶音
+  power() {
+    [1047, 1319, 1568, 2093].forEach((f, i) => this.bell(f, { volume: 0.1, duration: 0.35, delay: i * 0.06 }));
+  }
+
+  // 暖暖帽擋下壞物件：軟軟的「噗」加一聲輕鈴
+  block() {
+    this.tone(330, 0.18, { type: 'triangle', volume: 0.12, slideTo: 440 });
+    this.bell(1319, { volume: 0.07, duration: 0.3, delay: 0.08 });
+  }
+
   tick() {
     this.bell(988, { volume: 0.1, duration: 0.3 });
   }

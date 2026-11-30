@@ -1,8 +1,10 @@
 // Circle 聖誕禮物雨的掉落物。新增物件只要在這裡加一筆，引擎與圖鑑會自動套用。
 // good：接到加分（加入 Combo 倍率）；bad：接到扣分、Combo 歸零。
+// power：道具（不加分、不影響 Combo、沒接到也沒關係），每局出現次數固定，由 difficulty.js 的 powers 設定；desc：圖鑑說明。
 // weight：同一陣營內被抽中的機率權重；fallMul：掉落時間倍率（越小掉越快）。
 // svg：viewBox 0 0 100 100。
-// ⚠️ 分數（points、good）若要改，n8n「Validate & Rank」節點的 ITEMS 也要一起改，否則成績會被判定異常。
+// ⚠️ 分數（points、good）若要改，n8n「Validate & Rank」節點的 ITEMS 也要一起改，否則成績會被判定異常；
+//    道具的 key 與每局次數則對應該節點的 POWERS。
 
 // 禮物盒正面的 Circle logo（由 Michelle 提供 SVG，放在 christmas/img/circle-logo.svg）。
 // 用 <image> 載入：以圖片方式載入的 SVG 不會執行檔案裡的腳本。
@@ -87,6 +89,41 @@ window.XMAS_ITEMS = {
         <circle cx="40" cy="70" r="3.5" fill="#c9d7f2"/>
         <path d="M38 52 l6 -4 M62 48 l-6 -4" stroke="#5b6d94" stroke-width="3" stroke-linecap="round"/>
         <path d="M42 62 Q50 58 58 62" fill="none" stroke="#5b6d94" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+  },
+
+  // —— 道具 ——
+  bigsock: {
+    name: '魔法大襪子',
+    power: true,
+    desc: '5 秒變大',
+    points: 0,
+    weight: 0,
+    fallMul: 1.05,
+    svg: `
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#fff3b0" opacity=".35"/>
+        <path d="M30 18 H66 V44 C66 50 70 54 78 56 C90 59 88 78 74 78 H50 C36 78 30 68 30 56 Z" fill="#2f8f5b" stroke="#c9f0d6" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M38 40 l5 5 l5 -5 l5 5 l5 -5" fill="none" stroke="#ffd76a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="24" y="10" width="48" height="14" rx="7" fill="#fffaf0" stroke="#d8d2c4" stroke-width="2"/>
+        <path d="M84 14 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5 Z M14 62 l2 4.5 l4.5 2 l-4.5 2 l-2 4.5 l-2 -4.5 l-4.5 -2 l4.5 -2 Z" fill="#ffe27a"/>
+      </svg>`,
+  },
+
+  hat: {
+    name: '暖暖帽',
+    power: true,
+    desc: '擋 1 次',
+    points: 0,
+    weight: 0,
+    fallMul: 1.05,
+    svg: `
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#fff3b0" opacity=".35"/>
+        <path d="M22 70 C22 40 36 22 58 20 C72 19 80 30 82 40 L74 44 C70 36 64 34 60 38 C70 46 78 58 78 70 Z" fill="#d9283f" stroke="#ffd7dc" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="76" cy="44" r="9" fill="#fffaf0" stroke="#d8d2c4" stroke-width="2"/>
+        <rect x="16" y="66" width="68" height="16" rx="8" fill="#fffaf0" stroke="#d8d2c4" stroke-width="2"/>
+        <circle cx="28" cy="74" r="2" fill="#e9e3d6"/><circle cx="46" cy="73" r="2" fill="#e9e3d6"/><circle cx="64" cy="75" r="2" fill="#e9e3d6"/>
       </svg>`,
   },
 };

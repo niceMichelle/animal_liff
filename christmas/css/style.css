@@ -194,11 +194,12 @@ button { font: inherit; color: inherit; }
 .legend {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(10, 1fr);
   gap: 6px;
   width: 100%;
   margin-bottom: 1.1rem;
 }
+.legend > .legend-item { grid-column: span 2; }
 .legend-item {
   display: flex;
   flex-direction: column;
@@ -210,6 +211,17 @@ button { font: inherit; color: inherit; }
   background: var(--c-card);
 }
 .legend-item.is-bad { border-color: rgba(255, 107, 124, 0.35); background: rgba(255, 107, 124, 0.06); }
+/* 道具：第二排兩格，橫向排列 */
+.legend > .legend-item.is-power {
+  grid-column: span 5;
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-color: rgba(255, 215, 106, 0.45);
+  background: rgba(255, 215, 106, 0.08);
+}
+.is-power .legend-pts { color: var(--c-gold); font-family: var(--font-zh); font-size: 0.75rem; }
 .legend-icon { width: 38px; height: 38px; }
 .legend-icon svg { width: 100%; height: 100%; display: block; }
 .legend-name { font-size: 0.68rem; white-space: nowrap; }
@@ -338,8 +350,22 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 .hud-time.hurry .hud-num { color: var(--c-blood); animation: hurry 0.5s ease-in-out infinite alternate; }
 @keyframes hurry { to { transform: scale(1.12); } }
 
+.hud-mid { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 90px; }
+.hud-powers { display: flex; gap: 4px; min-height: 1.3rem; }
+.power-badge {
+  padding: 1px 8px;
+  border: 1px solid rgba(255, 215, 106, 0.6);
+  border-radius: 999px;
+  background: rgba(255, 215, 106, 0.14);
+  color: var(--c-gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.power-badge b { font-family: var(--font-num); }
 .hud-combo {
   min-width: 90px;
+  text-align: center;
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--c-green-hi);
@@ -426,6 +452,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 }
 .drop svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .drop.is-bad svg { filter: drop-shadow(0 0 5px rgba(255, 107, 124, 0.6)); }
+.drop.is-power svg { filter: drop-shadow(0 0 8px rgba(255, 215, 106, 0.9)); animation: twinkle 0.6s ease-in-out infinite alternate; }
+@keyframes twinkle { to { filter: drop-shadow(0 0 2px rgba(255, 215, 106, 0.5)); } }
 .drop.is-gone { transition: opacity 0.25s; opacity: 0; }
 
 .catcher {
@@ -438,6 +466,24 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
 }
 .catcher svg { width: 100%; display: block; overflow: visible; }
+/* 魔法大襪子：聖誕襪變寬（與接取範圍 ×1.6 一致），以襪口為中心，襪口仍對齊判定線 */
+.catcher .sock-wrap { transform-origin: 50% 10%; transition: transform 0.25s var(--pop); }
+.catcher.big .sock-wrap { transform: scale(1.6, 1.25); }
+/* 暖暖帽：頭部的金色光罩 */
+.catcher.shield::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  top: 38%;
+  width: 84%;
+  aspect-ratio: 1;
+  border: 3px solid rgba(255, 215, 106, 0.85);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 215, 106, 0) 55%, rgba(255, 215, 106, 0.28));
+  box-shadow: 0 0 14px rgba(255, 215, 106, 0.7);
+  animation: shield-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes shield-pulse { to { opacity: 0.55; } }
 .catcher .sock { transform-origin: 50% 10%; }
 .catcher.gulp .sock { animation: gulp 0.28s var(--pop); }
 @keyframes gulp {
@@ -464,6 +510,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 }
 .pop.is-good { color: var(--c-green-hi); }
 .pop.is-bad { color: var(--c-blood); font-family: var(--font-zh); font-size: 1.2rem; }
+.pop.is-power { color: var(--c-gold); font-family: var(--font-zh); font-size: 1.15rem; white-space: nowrap; }
 @keyframes pop-up {
   from { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
   30%  { transform: translate(-50%, -12px) scale(1.15); }
@@ -695,6 +742,7 @@ body[data-screen="play"] .snow-2 { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .star, .snow, .sleigh, .screen.is-active, .gift-rain,
-  .hud-time.hurry .hud-num, .end-badge, .catcher.gulp .sock { animation: none; }
+  .hud-time.hurry .hud-num, .end-badge, .catcher.gulp .sock,
+  .drop.is-power svg, .catcher.shield::after { animation: none; }
   .sleigh { display: none; }
 }

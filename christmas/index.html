@@ -65,19 +65,16 @@
         <div class="team-actions" id="team-actions"></div>
       </div>
 
-      <!-- 物件圖鑑：只是說明，不能點，做成資訊面板和下面的選擇區分開 -->
-      <section class="guide" aria-labelledby="guide-title">
-        <h2 class="guide-title" id="guide-title">🎁 天上會掉下什麼？</h2>
-        <div class="legend" id="legend"></div>
-      </section>
+      <p class="legend-label">天上會掉下這些東西</p>
+      <ul class="legend" id="legend"></ul>
 
       <fieldset class="pick">
-        <legend class="pick-label"><span class="step">1</span>選一位動物夥伴</legend>
+        <legend class="pick-label">選一位動物夥伴</legend>
         <div class="pick-options" id="pick-options"></div>
       </fieldset>
 
       <fieldset class="diff" id="diff">
-        <legend class="diff-label"><span class="step">2</span>選擇難度</legend>
+        <legend class="diff-label">選擇難度</legend>
         <div class="diff-options" id="diff-options"></div>
         <p class="diff-desc" id="diff-desc"></p>
       </fieldset>
@@ -344,33 +341,16 @@
       });
 
       // —— 開始畫面：圖鑑、動物、難度 ——
-      // 圖鑑分三排：加分、扣分、道具（每排前面一個標籤）
       function buildLegend() {
         el.legend.innerHTML = '';
-        const groups = [
-          { cls: 'is-good', tag: '接住加分', test: (c) => !c.power && c.good },
-          { cls: 'is-bad', tag: '小心扣分', test: (c) => !c.power && !c.good },
-          { cls: 'is-power', tag: '道具', test: (c) => c.power },
-        ];
-        groups.forEach((g) => {
-          const list = Object.values(ITEMS).filter(g.test);
-          if (!list.length) return;
-          const row = document.createElement('div');
-          row.className = 'legend-row ' + g.cls;
-          const ul = document.createElement('ul');
-          ul.className = 'legend-items';
-          list.forEach((c) => {
-            const li = document.createElement('li');
-            li.className = 'legend-item';
-            li.innerHTML =
-              '<span class="legend-icon" aria-hidden="true">' + c.svg + '</span>' +
-              '<span class="legend-text"><span class="legend-name">' + c.name + '</span>' +
-              '<span class="legend-pts">' + (c.power ? c.desc : (c.good ? '+' : '−') + c.points) + '</span></span>';
-            ul.appendChild(li);
-          });
-          row.innerHTML = '<span class="legend-tag">' + g.tag + '</span>';
-          row.appendChild(ul);
-          el.legend.appendChild(row);
+        Object.values(ITEMS).forEach((c) => {
+          const li = document.createElement('li');
+          li.className = 'legend-item ' + (c.power ? 'is-power' : c.good ? 'is-good' : 'is-bad');
+          li.innerHTML =
+            '<span class="legend-icon" aria-hidden="true">' + c.svg + '</span>' +
+            '<span class="legend-name">' + c.name + '</span>' +
+            '<span class="legend-pts">' + (c.power ? c.desc : (c.good ? '+' : '−') + c.points) + '</span>';
+          el.legend.appendChild(li);
         });
       }
 

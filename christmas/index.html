@@ -43,7 +43,7 @@
     <section class="screen is-active" id="screen-start" aria-labelledby="start-title">
       <p class="eyebrow">Circle 動物園 · 平安夜</p>
       <h1 class="title" id="start-title">Circle 聖誕禮物雨</h1>
-      <p class="lede">聖誕老公公的禮物袋破了！<br />和動物夥伴抱好聖誕襪，30 秒內接住禮物，<br />小心煤炭和雪球。</p>
+      <p class="lede">聖誕老公公的禮物從天上撒下來了！<br />和頂著聖誕襪的動物夥伴一起，30 秒內接住禮物，<br />小心煤炭和雪球。</p>
 
       <!-- 活動橫幅：個人＋隊伍排行榜（期間外自動隱藏，設定在 js/event.js） -->
       <div class="event" id="event-banner" hidden>
@@ -284,12 +284,10 @@
       // —— 故事 ——
       function giftRain() {
         const keys = ['gift', 'candy', 'gift', 'bell', 'gift'];
+        // 禮物從畫面上方一路撒下來（高度錯開，看起來不像排隊）
         return '<svg viewBox="0 0 200 120">' +
-          '<path d="M70 6 C60 6 54 20 60 30 C50 36 52 52 70 54 H130 C148 52 150 36 140 30 C146 20 140 6 130 6 Z" fill="#8a5a3a" stroke="#4a2a16" stroke-width="2"/>' +
-          '<path d="M62 30 H138" stroke="#d9283f" stroke-width="5"/>' +
-          '<path d="M96 54 l4 8 l4 -8" fill="#0b1630" stroke="#4a2a16" stroke-width="2"/>' +
           keys.map((k, i) => '<g class="gift-rain" style="animation-delay:' + (i * 0.45) + 's">' +
-            ITEMS[k].svg.replace(/^\s*<svg[^>]*>/, '<svg viewBox="0 0 100 100" x="' + (40 + i * 26) + '" y="56" width="22" height="22">') + '</g>').join('') +
+            ITEMS[k].svg.replace(/^\s*<svg[^>]*>/, '<svg viewBox="0 0 100 100" x="' + (30 + i * 32) + '" y="' + [14, 28, 8, 22, 16][i] + '" width="24" height="24">') + '</g>').join('') +
           '</svg>';
       }
 
@@ -301,11 +299,11 @@
         },
         {
           scene: giftRain,
-          text: '哎呀！裝滿 Circle 禮物的大袋子被樹枝勾破了，禮物從天上一路撒下來！',
+          text: '哎呀！雪橇轉彎時晃了一下，Circle 禮物從天上一路撒下來！',
         },
         {
           scene: () => '<div class="row">' + Object.keys(ANIMALS).map((k) => Art.face(k)).join('') + '</div>',
-          text: '動物夥伴們已經抱好聖誕襪準備幫忙了！選一位夥伴，左右移動接住禮物，再一起送到大家手上。小心混在裡面的煤炭和雪球喔！',
+          text: '動物夥伴們已經頂好聖誕襪準備幫忙了！選一位夥伴，左右移動接住禮物，再一起送到大家手上。小心混在裡面的煤炭和雪球喔！',
         },
       ];
       let storyStep = 0;

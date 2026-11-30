@@ -29,50 +29,55 @@ window.XMAS_ANIMALS = {
       <path d="M43 99 Q46.5 94.5 50 96.5 Q53.5 94.5 57 99" fill="none" stroke="#5a3420" stroke-width="1.8" stroke-linecap="round"/>`,
   },
 
-  // 驚驚小兔：白毛、粉紅內耳、閉眼睡覺（長眠體質）、小粉鼻、灰色細線
-  rabbit: {
-    name: '驚驚小兔',
-    team: '小兔',
-    color: '#F4B8C4',
-    fur: '#ffffff',
-    line: '#c9cdd2',
-    scarf: '#f4b8c4',
-    head: `
-      <ellipse cx="25" cy="70" rx="7.5" ry="21" transform="rotate(-58 25 70)" fill="#ffffff" stroke="#c9cdd2" stroke-width="1.4"/>
-      <ellipse cx="75" cy="70" rx="7.5" ry="21" transform="rotate(58 75 70)" fill="#ffffff" stroke="#c9cdd2" stroke-width="1.4"/>
-      <ellipse cx="25" cy="70" rx="3.4" ry="15" transform="rotate(-58 25 70)" fill="#ec9a9a"/>
-      <ellipse cx="75" cy="70" rx="3.4" ry="15" transform="rotate(58 75 70)" fill="#ec9a9a"/>
-      <ellipse cx="50" cy="86" rx="24" ry="21" fill="#ffffff"/>
-      <path d="M46 67 l2 -4 l1.5 4 l2 -3 l1 3.5" fill="none" stroke="#6b6e70" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M34 84 Q39.5 89 45 84 M55 84 Q60.5 89 66 84" fill="none" stroke="#6b6e70" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="50" cy="92" rx="2.6" ry="1.9" fill="#ec8a9a"/>
-      <path d="M47 96 Q50 98.5 53 96" fill="none" stroke="#6b6e70" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M29 92 l-6 1 M71 92 l6 1" stroke="#a7abaf" stroke-width="1.2" stroke-linecap="round"/>
-      <ellipse cx="35" cy="93" rx="3.6" ry="2.2" fill="#f4b8c4" opacity=".7"/>
-      <ellipse cx="65" cy="93" rx="3.6" ry="2.2" fill="#f4b8c4" opacity=".7"/>`,
-  },
-
-  // 霸氣獅王：蓬蓬的火焰狀橘色鬃毛（兩層）、黃色圓角方臉、張大嘴吼叫
-  lion: {
-    name: '霸氣獅王',
-    team: '獅王',
-    color: '#E8973A',
-    fur: '#f0b51d',
-    line: '#d39410',
+  // 緊繃長頸鹿：黃毛橘斑、頭頂兩支咖啡色小角、閉眼有點緊張的眉、嘴角叼著一片葉子、綠圍巾
+  giraffe: {
+    name: '緊繃長頸鹿',
+    team: '長頸鹿',
+    color: '#E3B23C',
+    fur: '#f2c043',
+    line: '#24724a',
     scarf: '#2f8f5b',
     head: `
-      <path d="M50.0 51.0 L57.1 60.0 L68.2 54.9 L69.7 65.7 L82.3 65.7 L77.8 75.9 L88.9 80.9 L79.5 88.1 L86.7 97.1 L74.4 99.6 L76.0 110.5 L63.8 107.8 L59.4 118.1 L50.0 110.8 L40.6 118.1 L36.2 107.8 L24.0 110.5 L25.6 99.6 L13.3 97.1 L20.5 88.1 L11.1 80.9 L22.2 75.9 L17.7 65.7 L30.3 65.7 L31.8 54.9 L42.9 60.0 Z" fill="#e07a28" stroke="#e07a28" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M53.8 57.3 L58.5 64.8 L67.6 62.1 L68.0 70.7 L77.5 72.1 L73.3 79.9 L81.0 85.0 L73.3 90.2 L77.4 98.0 L67.9 99.3 L67.6 108.0 L58.5 105.2 L53.7 112.7 L47.1 106.4 L39.0 111.1 L36.3 102.8 L26.8 103.5 L28.7 95.0 L19.9 91.6 L26.0 85.0 L19.9 78.3 L28.8 74.9 L26.8 66.5 L36.4 67.2 L39.0 58.9 L47.1 63.6 Z" fill="#ea8a35" stroke="#ea8a35" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M68 62 l6 -5 M78 80 l7 -1 M74 98 l6 3 M22 74 l-6 -3 M24 96 l-6 3 M44 56 l-2 -5" stroke="#f2ab6a" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M35 68 l-2 -7 l5 4 Z M65 68 l2 -7 l-5 4 Z" fill="#f0b51d"/>
-      <rect x="29" y="66" width="42" height="38" rx="16" fill="#f0b51d"/>
-      <path d="M38 75 l7 -1.5 M55 74.5 l7 1.5" stroke="#6b3a1f" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="41" cy="81" r="3" fill="#6b3a1f"/>
-      <circle cx="59" cy="81" r="3" fill="#6b3a1f"/>
-      <rect x="45.5" y="85" width="9" height="3.6" rx="1.8" fill="#6b3a1f"/>
-      <path d="M40 92 Q50 89 60 92 Q60 103 50 103 Q40 103 40 92 Z" fill="#e0474b"/>
-      <path d="M43 98 Q50 94 57 98 Q55 102.5 50 102.5 Q45 102.5 43 98 Z" fill="#e8878a"/>
-      <path d="M44 91.5 v2.6 M56 91.5 v2.6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>`,
+      <path d="M43 67 L40 55 M57 67 L60 55" stroke="#5a2e1a" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="39.5" cy="53.5" r="3.6" fill="#5a2e1a"/>
+      <circle cx="60.5" cy="53.5" r="3.6" fill="#5a2e1a"/>
+      <ellipse cx="27" cy="74" rx="10" ry="4.6" transform="rotate(-22 27 74)" fill="#f2c043"/>
+      <ellipse cx="73" cy="74" rx="10" ry="4.6" transform="rotate(22 73 74)" fill="#f2c043"/>
+      <ellipse cx="28" cy="74" rx="5.5" ry="2.2" transform="rotate(-22 28 74)" fill="#e8a33a"/>
+      <ellipse cx="72" cy="74" rx="5.5" ry="2.2" transform="rotate(22 72 74)" fill="#e8a33a"/>
+      <ellipse cx="50" cy="83" rx="21" ry="20" fill="#f2c043"/>
+      <path d="M36 70 Q42 66 45 71 Q42 75 37 74 Z" fill="#e8862a"/>
+      <path d="M59 72 Q64 70 66 75 Q62 78 59 76 Z" fill="#e8862a"/>
+      <ellipse cx="50" cy="96" rx="15" ry="10" fill="#f7d67a"/>
+      <path d="M37.5 80 L44 77.8 M62.5 80 L56 77.8" stroke="#5a2e1a" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M37 84 Q41 87.5 45 84 M55 84 Q59 87.5 63 84" fill="none" stroke="#5a2e1a" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="46" cy="94" r="1.3" fill="#9a6a30"/>
+      <circle cx="54" cy="94" r="1.3" fill="#9a6a30"/>
+      <path d="M44.5 101 Q50 98.5 55.5 101" fill="none" stroke="#5a2e1a" stroke-width="1.8" stroke-linecap="round"/>
+      <ellipse cx="58" cy="102.5" rx="4.6" ry="2.6" transform="rotate(25 58 102.5)" fill="#8cbf7a"/>
+      <path d="M55 101 L61.5 104.5" stroke="#6a9e5a" stroke-width="0.8" stroke-linecap="round"/>`,
+  },
+
+  // 大象媽媽：灰色大臉、兩側大大的淺灰耳朵、瞇眼微笑、粉紅腮紅、捲起的鼻子托著一顆紅蘋果、粉紅圍巾
+  elephant: {
+    name: '大象媽媽',
+    team: '大象',
+    color: '#E6A0B8',
+    fur: '#c6c6c6',
+    line: '#c97f98',
+    scarf: '#e6a0b8',
+    head: `
+      <ellipse cx="27" cy="82" rx="13" ry="16" transform="rotate(-10 27 82)" fill="#dadada" stroke="#bdbdbd" stroke-width="1"/>
+      <ellipse cx="73" cy="82" rx="13" ry="16" transform="rotate(10 73 82)" fill="#dadada" stroke="#bdbdbd" stroke-width="1"/>
+      <path d="M50 88 C50 98 54 103 61 98" fill="none" stroke="#a9a9a9" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="50" cy="81" rx="20" ry="20" fill="#c6c6c6"/>
+      <path d="M50 88 C50 98 54 103 61 98" fill="none" stroke="#c6c6c6" stroke-width="8" stroke-linecap="round"/>
+      <path d="M46.5 93 h7 M47.5 97.5 h6" stroke="#adadad" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="63.5" cy="92.5" r="3.8" fill="#e86a6a"/>
+      <path d="M63.5 89 q0.5 -2.5 2.5 -3 M63.5 89 q-1.8 -1 -3 0" fill="none" stroke="#6a9e5a" stroke-width="1" stroke-linecap="round"/>
+      <path d="M38 79 Q41.5 75.5 45 79 M55 79 Q58.5 75.5 62 79" fill="none" stroke="#3a3a3a" stroke-width="1.9" stroke-linecap="round"/>
+      <ellipse cx="37" cy="86" rx="3.8" ry="2.3" fill="#f2b8c4" opacity=".8"/>
+      <ellipse cx="63" cy="86" rx="3.8" ry="2.3" fill="#f2b8c4" opacity=".8"/>`,
   },
 
   // 碎碎念阿浣：灰毛、大大的深灰眼圈、小眼睛有點擔心、白色口鼻、兩側毛蓬蓬

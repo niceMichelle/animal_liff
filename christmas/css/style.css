@@ -212,21 +212,35 @@ button { font: inherit; color: inherit; }
   background: var(--c-card);
 }
 .legend-item.is-bad { border-color: rgba(255, 107, 124, 0.35); background: rgba(255, 107, 124, 0.06); }
-/* 道具：第二排兩格，橫向排列 */
+/* 道具：第二排兩格。兩張卡結構一致：左邊圖示，右邊上排名稱、下排放大的說明，左右對齊 */
 .legend > .legend-item.is-power {
   grid-column: span 5;
-  flex-direction: row;
-  justify-content: center;
-  gap: 8px;
-  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 0;
+  padding: 6px 12px 6px 10px;
   border-color: rgba(255, 215, 106, 0.45);
   background: rgba(255, 215, 106, 0.08);
+  text-align: left;
 }
-.is-power .legend-pts { color: var(--c-gold); font-family: var(--font-zh); font-size: 0.75rem; white-space: nowrap; }
-/* 窄螢幕：道具卡縮小圖示與間距，讓「名稱＋說明」維持一行 */
+.legend-item.is-power .legend-icon { grid-row: 1 / span 2; }
+.is-power .legend-name { font-size: 0.72rem; align-self: end; }
+.is-power .legend-pts {
+  align-self: start;
+  color: var(--c-gold);
+  font-family: var(--font-zh);
+  font-size: 1.05rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+/* 窄螢幕：縮小圖示與間距 */
 @media (max-width: 380px) {
-  .legend > .legend-item.is-power { gap: 5px; padding: 6px 4px; }
-  .legend-item.is-power .legend-icon { width: 30px; height: 30px; }
+  .legend > .legend-item.is-power { column-gap: 6px; padding: 6px 8px 6px 6px; }
+  .legend-item.is-power .legend-icon { width: 32px; height: 32px; }
+  .is-power .legend-pts { font-size: 0.95rem; }
 }
 .legend-icon { width: 38px; height: 38px; }
 .legend-icon svg { width: 100%; height: 100%; display: block; }

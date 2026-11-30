@@ -65,15 +65,19 @@
         <div class="team-actions" id="team-actions"></div>
       </div>
 
-      <ul class="legend" id="legend"></ul>
+      <!-- 物件圖鑑：只是說明，不能點，做成資訊面板和下面的選擇區分開 -->
+      <section class="guide" aria-labelledby="guide-title">
+        <h2 class="guide-title" id="guide-title">🎁 天上會掉下什麼？</h2>
+        <div class="legend" id="legend"></div>
+      </section>
 
       <fieldset class="pick">
-        <legend class="pick-label">選一位動物夥伴</legend>
+        <legend class="pick-label"><span class="step">1</span>選一位動物夥伴</legend>
         <div class="pick-options" id="pick-options"></div>
       </fieldset>
 
       <fieldset class="diff" id="diff">
-        <legend class="diff-label">選擇難度</legend>
+        <legend class="diff-label"><span class="step">2</span>選擇難度</legend>
         <div class="diff-options" id="diff-options"></div>
         <p class="diff-desc" id="diff-desc"></p>
       </fieldset>
@@ -340,16 +344,33 @@
       });
 
       // —— 開始畫面：圖鑑、動物、難度 ——
+      // 圖鑑分三排：加分、扣分、道具（每排前面一個標籤）
       function buildLegend() {
         el.legend.innerHTML = '';
-        Object.values(ITEMS).forEach((c) => {
-          const li = document.createElement('li');
-          li.className = 'legend-item ' + (c.power ? 'is-power' : c.good ? 'is-good' : 'is-bad');
-          li.innerHTML =
-            '<span class="legend-icon" aria-hidden="true">' + c.svg + '</span>' +
-            '<span class="legend-name">' + c.name + '</span>' +
-            '<span class="legend-pts">' + (c.power ? c.desc : (c.good ? '+' : '−') + c.points) + '</span>';
-          el.legend.appendChild(li);
+        const groups = [
+          { cls: 'is-good', tag: '接住加分', test: (c) => !c.power && c.good },
+          { cls: 'is-bad', tag: '小心扣分', test: (c) => !c.power && !c.good },
+          { cls: 'is-power', tag: '道具', test: (c) => c.power },
+        ];
+        groups.forEach((g) => {
+          const list = Object.values(ITEMS).filter(g.test);
+          if (!list.length) return;
+          const row = document.createElement('div');
+          row.className = 'legend-row ' + g.cls;
+          const ul = document.createElement('ul');
+          ul.className = 'legend-items';
+          list.forEach((c) => {
+            const li = document.createElement('li');
+            li.className = 'legend-item';
+            li.innerHTML =
+              '<span class="legend-icon" aria-hidden="true">' + c.svg + '</span>' +
+              '<span class="legend-text"><span class="legend-name">' + c.name + '</span>' +
+              '<span class="legend-pts">' + (c.power ? c.desc : (c.good ? '+' : '−') + c.points) + '</span></span>';
+            ul.appendChild(li);
+          });
+          row.innerHTML = '<span class="legend-tag">' + g.tag + '</span>';
+          row.appendChild(ul);
+          el.legend.appendChild(row);
         });
       }
 
@@ -428,7 +449,7 @@
           '須在 LINE 中開啟遊戲，並加入本官方帳號好友，以便通知得獎。',
           '得獎者於活動結束後 7 天內以 LINE 訊息通知。',
           '系統會自動檢查異常成績與異常組隊；主辦單位保留取消異常成績、異常隊伍及調整活動辦法的權利。',
-          '參加即同意蒐集你的 LINE 顯示名稱、使用者識別碼與小隊資料，僅用於排名、聯絡得獎者與統計參與人數，活動結束後刪除。',
+          '參加即同意蒐集你的 LINE 顯示名稱、使用者識別碼、小隊資料，以及遊戲使用紀錄（開啟與分享次數、遊玩分數、是否為官方帳號好友），僅用於排名、聯絡得獎者與活動成效統計，活動結束後刪除。',
         ];
         el.eventRules.innerHTML = '';
         rules.forEach((t) => {
@@ -539,6 +560,7 @@
             a.target = '_blank';
             a.rel = 'noopener';
             a.textContent = '加入好友';
+            a.addEventListener('click', () => Ev.track('friend_click'));
             el.teamActions.appendChild(a);
           }
           el.teamActions.appendChild(button('我加好了', 'btn-ghost btn-small', loadTeam));
@@ -557,6 +579,7 @@
         const t = teamState && teamState.team;
         if (!t) return;
         const r = await window.AppLiff.shareTeamInvite({ code: t.code, name: t.name, count: t.members.length, size: t.size });
+        Ev.track('share_invite', { result: r });
         const text = r === 'sent' ? '已送出邀請 🎁' : r === 'failed' ? '分享失敗，請稍後再試' : '';
         if (document.body.dataset.screen === 'end') el.shareStatus.textContent = text;
         else if (text) teamMsg(text);
@@ -845,8 +868,14 @@
         if (game) game.resume();
         el.field.focus({ preventScroll: true });
       });
+      // 中途離開：記一筆 play_quit（看完成率）
+      function trackQuit() {
+        Ev.track('play_quit', { type: currentType, score: game ? game.score : 0, animal: currentAnimal });
+      }
+
       el.btnQuit.addEventListener('click', () => {
         el.pause.hidden = true;
+        trackQuit();
         if (game) game.stop();
         goHome();
       });
@@ -855,6 +884,7 @@
         if (!document.hidden) return;
         if (countdownTimers.length) {
           clearCountdown();
+          trackQuit();
           if (game) game.stop();
           goHome();
         } else {
@@ -869,6 +899,7 @@
         const isNew = summary.score > prevBest;
         if (isNew) save(bestKey(currentType), String(summary.score));
         const title = titleFor(summary.score);
+        Ev.track('play_end', { type: currentType, score: summary.score, animal: currentAnimal });
         lastResult = {
           score: summary.score, title, type: currentType,
           diffName: DIFFS[currentType].name, animalName: ANIMALS[currentAnimal].name,
@@ -940,7 +971,7 @@
         try {
           const session = await promise;
           if (!session || session.error) throw session && session.error;
-          const r = await Ev.submit(session, currentType, summary);
+          const r = await Ev.submit(session, currentType, Object.assign({ animal: currentAnimal }, summary));
           lastRank = r;
           el.rankTabs.hidden = false;
           selectTab(rankTab);
@@ -1000,6 +1031,7 @@
         if (!lastResult) return;
         el.btnShare.disabled = true;
         const r = await window.AppLiff.shareScore(lastResult);
+        Ev.track('share_score', { result: r, type: lastResult.type, score: lastResult.score });
         el.btnShare.disabled = false;
         el.shareStatus.textContent = r === 'sent' ? '已傳出挑戰書 🎁' : r === 'failed' ? '分享失敗，請稍後再試' : '';
       });

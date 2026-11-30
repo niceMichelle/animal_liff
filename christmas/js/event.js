@@ -18,7 +18,7 @@ window.XMAS_EVENT = {
   // ⬇️ 官方帳號加好友連結（組隊需要先加好友），例如 'https://line.me/R/ti/p/@你的帳號'
   friendUrl: 'YOUR_OA_ADD_FRIEND_URL',
 
-  // ⬇️ n8n Webhook 的網址前綴（不含最後的 /session、/score、/team、/open），
+  // ⬇️ n8n Webhook 的網址前綴（不含最後的 /session、/score、/team、/event），
   //    例如 'https://你的帳號.app.n8n.cloud/webhook/xmas'
   api: 'YOUR_N8N_WEBHOOK_BASE',
 };
@@ -71,23 +71,35 @@ window.XmasEvent = {
     return data;
   },
 
-  // 記錄一次開啟（統計多少人點開遊戲）。失敗也不影響遊戲，不等回應。
-  logOpen() {
+  // —— 成效追蹤（n8n/christmas-events.json → Data Table xmas_events）——
+  // 事件：open（開啟）、play_end（一局結束）、play_quit（中途回首頁）、share_score（分享成績）、
+  //       share_invite（傳小隊邀請）、friend_click（點加入好友）。
+  // extra 可帶 type、score、animal、result（sent／cancelled／failed）、friend（y／n）。
+  // 每個事件都會附上入口來源 src 與開啟環境 context。不等回應，失敗也不影響遊戲。
+  track(event, extra = {}) {
     const liff = window.AppLiff;
     if (!this.configured() || !liff.ready) return;
     try {
-      fetch(window.XMAS_EVENT.api + '/open', {
+      fetch(window.XMAS_EVENT.api + '/event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,
-        body: JSON.stringify({
+        body: JSON.stringify(Object.assign({
           idToken: liff.idToken() || '',
+          event,
           src: String(liff.param('src') || (liff.teamCode() ? 'invite' : '')).slice(0, 40),
           type: liff.getType(),
           context: liff.context(),
-        }),
+        }, extra)),
       }).catch(() => { /* 統計失敗不影響遊戲 */ });
     } catch (_) { /* 同上 */ }
+  },
+
+  // 記錄一次開啟，順便記下是否已是官方帳號好友（用來算「遊戲帶來的新好友」）
+  async logOpen() {
+    if (!this.configured() || !window.AppLiff.ready) return;
+    const friend = await window.AppLiff.friendship();
+    this.track('open', { friend });
   },
 
   startSession() {
@@ -107,6 +119,7 @@ window.XmasEvent = {
       hits: summary.hits,
       bad: summary.bad,
       bestCombo: summary.bestCombo,
+      animal: summary.animal || '',
       log: summary.log,
     });
   },

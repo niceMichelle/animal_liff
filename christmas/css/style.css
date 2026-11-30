@@ -190,47 +190,80 @@ button { font: inherit; color: inherit; }
   margin-bottom: 1.2rem;
 }
 
-/* —— 物件圖鑑 —— */
-.legend {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 6px;
+/* —— 物件圖鑑（說明用，不可點）——
+   做成一塊有標題的資訊面板，物件沒有外框、橫向小字排列，避免和下面可點選的動物卡片搞混 */
+.guide {
   width: 100%;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.3rem;
+  padding: 10px 12px 8px;
+  border-radius: 16px;
+  background: rgba(8, 16, 36, 0.55);
+  border: 1px dashed rgba(244, 248, 255, 0.22);
+  text-align: left;
 }
-.legend > .legend-item { grid-column: span 2; }
-.legend-item {
+.guide-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--c-snow);
+  margin-bottom: 6px;
+  text-align: center;
+}
+.legend { display: flex; flex-direction: column; gap: 4px; }
+.legend-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 8px 2px 6px;
-  border: 1px solid var(--c-line);
-  border-radius: 14px;
-  background: var(--c-card);
-}
-.legend-item.is-bad { border-color: rgba(255, 107, 124, 0.35); background: rgba(255, 107, 124, 0.06); }
-/* 道具：第二排兩格，橫向排列 */
-.legend > .legend-item.is-power {
-  grid-column: span 5;
-  flex-direction: row;
-  justify-content: center;
   gap: 8px;
-  padding: 6px 8px;
-  border-color: rgba(255, 215, 106, 0.45);
-  background: rgba(255, 215, 106, 0.08);
+  padding: 4px 0;
 }
-.is-power .legend-pts { color: var(--c-gold); font-family: var(--font-zh); font-size: 0.75rem; }
-.legend-icon { width: 38px; height: 38px; }
+.legend-row + .legend-row { border-top: 1px solid rgba(244, 248, 255, 0.08); }
+.legend-tag {
+  flex: 0 0 auto;
+  width: 4.6em;
+  padding: 2px 0;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  color: #0b1630;
+  background: var(--c-green-hi);
+}
+.is-bad .legend-tag { background: var(--c-blood); }
+.is-power .legend-tag { background: var(--c-gold); }
+.legend-items { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-icon { width: 28px; height: 28px; flex: 0 0 auto; }
 .legend-icon svg { width: 100%; height: 100%; display: block; }
-.legend-name { font-size: 0.68rem; white-space: nowrap; }
-.legend-pts { font-family: var(--font-num); font-size: 1rem; font-weight: 700; color: var(--c-green-hi); }
+.legend-text { display: flex; flex-direction: column; line-height: 1.15; }
+.legend-name { font-size: 0.68rem; color: var(--c-snow-dim); white-space: nowrap; }
+.legend-pts { font-family: var(--font-num); font-size: 0.85rem; font-weight: 700; color: var(--c-green-hi); }
 .is-bad .legend-pts { color: var(--c-blood); }
+.is-power .legend-pts { color: var(--c-gold); font-family: var(--font-zh); font-size: 0.72rem; }
 
 /* —— 選動物 —— */
 .pick { border: 0; width: 100%; margin-bottom: 0.9rem; }
-.pick-label, .diff-label { font-size: 0.78rem; color: var(--c-snow-dim); margin: 0 auto 0.5rem; letter-spacing: 0.2em; }
+.pick-label, .diff-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--c-snow);
+  letter-spacing: 0.08em;
+}
+/* 步驟編號：讓「選動物、選難度」看起來是要動手做的步驟 */
+.step {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: var(--c-red);
+  color: #fff;
+  font-family: var(--font-num);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+}
 .pick-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .pick-opt { position: relative; cursor: pointer; }
 .pick-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
@@ -734,7 +767,7 @@ body[data-screen="play"] .moon { opacity: 0; }
 body[data-screen="play"] .snow-2 { display: none; }
 
 @media (max-height: 640px) {
-  .legend-icon { width: 30px; height: 30px; }
+  .legend-icon { width: 24px; height: 24px; }
   .lede { margin-bottom: 0.8rem; }
   .title { font-size: 1.9rem; }
   .field { min-height: 300px; }

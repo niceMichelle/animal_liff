@@ -98,6 +98,15 @@ window.AppLiff = {
     try { return window.liff.getIDToken() || null; } catch (_) { return null; }
   },
 
+  // 是否為官方帳號好友：'y'／'n'；拿不到（瀏覽器直開、LIFF 未連結官方帳號）時回 ''。只用於成效統計。
+  async friendship() {
+    if (this.standalone || !window.liff || typeof window.liff.getFriendship !== 'function') return '';
+    try {
+      const r = await window.liff.getFriendship();
+      return r && typeof r.friendFlag === 'boolean' ? (r.friendFlag ? 'y' : 'n') : '';
+    } catch (_) { return ''; }
+  },
+
   canShare() {
     return !this.standalone && !!window.liff &&
       typeof window.liff.isApiAvailable === 'function' &&
@@ -156,7 +165,7 @@ window.AppLiff = {
       lines: [who + ' 和' + animalName + '的戰績', '稱號：' + title],
       big: String(score),
       button: '我也要挑戰',
-      uri: 'https://liff.line.me/' + LIFF_ID + '?type=' + encodeURIComponent(type),
+      uri: 'https://liff.line.me/' + LIFF_ID + '?type=' + encodeURIComponent(type) + '&src=share',
     }));
   },
 
@@ -169,7 +178,7 @@ window.AppLiff = {
       lines: [who + ' 邀請你加入', name, '目前 ' + count + '／' + size + ' 人・隊伍分數是大家的最佳分加總'],
       big: null,
       button: '加入小隊',
-      uri: 'https://liff.line.me/' + LIFF_ID + '?team=' + encodeURIComponent(code),
+      uri: 'https://liff.line.me/' + LIFF_ID + '?team=' + encodeURIComponent(code) + '&src=invite',
     }));
   },
 

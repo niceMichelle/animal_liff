@@ -4,7 +4,7 @@
 // ⚠️ start／end／types／teamSize 若要改，n8n 的「Prepare Session」「Validate & Rank」「Team Logic」也要一起改。
 
 window.XMAS_EVENT = {
-  start: '2026-12-19T00:00:00+08:00',
+  start: '2026-12-01T00:00:00+08:00',
   end: '2026-12-26T00:00:00+08:00',   // 不含：12/25 23:59:59 為最後一刻
   label: '12/19（六）～ 12/25（五）',
   types: ['normal'],                   // 計入活動的難度
@@ -16,11 +16,11 @@ window.XMAS_EVENT = {
   },
 
   // ⬇️ 官方帳號加好友連結（組隊需要先加好友），例如 'https://line.me/R/ti/p/@你的帳號'
-  friendUrl: 'YOUR_OA_ADD_FRIEND_URL',
+  friendUrl: 'https://lin.ee/sGertEL',
 
   // ⬇️ n8n Webhook 的網址前綴（不含最後的 /session、/score、/team、/event），
   //    例如 'https://你的帳號.app.n8n.cloud/webhook/xmas'
-  api: 'YOUR_N8N_WEBHOOK_BASE',
+  api: 'https://circle--n8n--cg72dwtmgvbz.code.run/webhook/xmas',
 };
 
 window.XmasEvent = {

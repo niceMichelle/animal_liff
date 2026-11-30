@@ -711,10 +711,15 @@
         setTimeout(() => s.remove(), 800);
       }
 
+      // 接到東西時的短暫效果。動畫結束後一定把 class 拿掉：
+      // 有些手機瀏覽器（例如 LINE 內建瀏覽器）的濾鏡動畫可能停在最後一格，只靠動畫自己恢復會一直是紅色
+      let flashTimer = 0;
       function flash(cls) {
+        clearTimeout(flashTimer);
         el.catcher.classList.remove('gulp', 'ouch');
         void el.catcher.offsetWidth;
         el.catcher.classList.add(cls);
+        flashTimer = setTimeout(() => el.catcher.classList.remove('gulp', 'ouch'), 350);
       }
 
       function setCombo(combo, mult) {

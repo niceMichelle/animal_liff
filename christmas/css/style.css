@@ -520,9 +520,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
   100% { transform: scale(1, 1); }
 }
 .catcher.ouch { animation: ouch 0.3s ease-out; }
+/* 前後的濾鏡函式清單要一致，瀏覽器才能平順地變紅再變回來 */
 @keyframes ouch {
-  0%, 100% { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)); }
-  50% { filter: brightness(0.7) sepia(1) hue-rotate(-40deg) saturate(3); }
+  0%, 100% { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)) brightness(1) sepia(0) hue-rotate(0deg) saturate(1); }
+  50% { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)) brightness(0.7) sepia(1) hue-rotate(-40deg) saturate(3); }
 }
 
 /* 接到時飄起的分數 */

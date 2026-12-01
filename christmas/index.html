@@ -50,7 +50,7 @@
       <details class="event" id="event-banner" hidden>
         <summary class="event-summary">
           <span class="event-head" id="event-head"></span>
-          <span class="event-more" aria-hidden="true"></span>
+          <span class="event-more">活動辦法</span>
         </summary>
         <div class="event-body">
           <p class="event-sub" id="event-sub"></p>
@@ -63,7 +63,7 @@
       <details class="team" id="team" hidden>
         <summary class="team-summary">
           <span class="team-title" id="team-title">🐾 動物園小隊</span>
-          <span class="team-more" aria-hidden="true"></span>
+          <span class="team-more" id="team-more">我的小隊</span>
         </summary>
         <div class="team-body">
           <ul class="team-members" id="team-members"></ul>
@@ -227,7 +227,7 @@
         btnAgain: $('btn-again'), btnHome: $('btn-home'), btnClose: $('btn-close'),
         pause: $('pause'), btnResume: $('btn-resume'), btnQuit: $('btn-quit'),
         eventBanner: $('event-banner'), eventHead: $('event-head'), eventSub: $('event-sub'), eventRules: $('event-rules'),
-        team: $('team'), teamTitle: $('team-title'), teamMsg: $('team-msg'), teamMembers: $('team-members'), teamActions: $('team-actions'),
+        team: $('team'), teamTitle: $('team-title'), teamMore: $('team-more'), teamMsg: $('team-msg'), teamMembers: $('team-members'), teamActions: $('team-actions'),
         rank: $('rank'), rankTabs: $('rank-tabs'), tabSolo: $('tab-solo'), tabTeam: $('tab-team'), rankMe: $('rank-me'), rankList: $('rank-list'),
         story: $('story'), storyScene: $('story-scene'), storyAvatar: $('story-avatar'), storyText: $('story-text'),
         storyDots: $('story-dots'), btnStorySkip: $('btn-story-skip'), btnStoryNext: $('btn-story-next'),
@@ -415,7 +415,7 @@
           el.eventHead.textContent = '🎁 ' + EVENT.label + ' 個人＋小隊挑戰';
           el.eventSub.textContent = '個人第一名：' + EVENT.prizes.solo + '；小隊第一名：' + EVENT.prizes.team + '。';
         } else {
-          el.eventHead.textContent = '🎁 第一名有好禮！點擊看活動辦法';
+          el.eventHead.textContent = '🎁 個人與小隊第一名都有好禮！';
           let sub = '個人第一名：' + EVENT.prizes.solo + '；小隊第一名：' + EVENT.prizes.team + '。' +
             '只計算' + eventTypeNames() + '難度。';
           if (window.AppLiff.standalone) sub += '請從 LINE 開啟遊戲才能登上排行榜。';
@@ -471,6 +471,7 @@
         if (!teamVisible()) { el.team.hidden = true; return; }
         el.team.hidden = false;
         el.teamTitle.textContent = '🐾 動物園小隊';
+        el.teamMore.textContent = '我的小隊';
         el.teamMembers.innerHTML = '';
         el.teamActions.innerHTML = '';
         if (Ev.phase() === 'upcoming') {
@@ -509,6 +510,7 @@
         el.teamMembers.innerHTML = '';
         el.teamActions.innerHTML = '';
         el.teamTitle.textContent = '🐾 ' + (t ? t.name + (t.rank ? '・第 ' + t.rank + ' 名' : '') : '組隊拚小隊獎');
+        el.teamMore.textContent = t ? '我的小隊' : '立即組隊';   // 右邊提示：有小隊看自己的隊，沒有就引導組隊
 
         if (t) {
           let msg = (t.rank ? '小隊總分 ' + t.score + ' 分' : '還沒有分數') + '・隊員各自最高分加總（' + t.members.length + '／' + t.size + ' 人）';

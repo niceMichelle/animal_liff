@@ -638,7 +638,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 .event-summary::-webkit-details-marker { display: none; }
 .event-head { flex: 1; font-size: 0.92rem; font-weight: 700; color: var(--c-gold); line-height: 1.4; }
 .event-more { flex: none; font-size: 0.75rem; color: var(--c-snow-dim); white-space: nowrap; }
-.event-more::after { content: '▾'; display: inline-block; transition: transform 0.2s; }
+.event-more::after { content: ' ▾'; display: inline-block; transition: transform 0.2s; }
 .event[open] .event-more::after { transform: rotate(180deg); }
 .event-body { padding: 0 14px 12px; }
 .event-sub { font-size: 0.8rem; line-height: 1.7; color: var(--c-snow); }
@@ -661,7 +661,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 .team-summary::-webkit-details-marker { display: none; }
 .team-title { flex: 1; min-width: 0; font-size: 0.92rem; font-weight: 700; color: var(--c-green-hi); line-height: 1.4; }
 .team-more { flex: none; font-size: 0.75rem; color: var(--c-snow-dim); white-space: nowrap; }
-.team-more::after { content: '▾'; display: inline-block; transition: transform 0.2s; }
+.team-more::after { content: ' ▾'; display: inline-block; transition: transform 0.2s; }
 .team[open] .team-more::after { transform: rotate(180deg); }
 .team-body { padding: 0 14px 12px; }
 .team-msg { font-size: 0.8rem; line-height: 1.6; color: var(--c-snow); }

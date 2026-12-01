@@ -58,6 +58,20 @@
         </div>
       </details>
 
+      <!-- 動物園小隊（活動期間、在 LINE 中開啟時顯示）：和活動辦法一樣收成一行，點開看隊員與按鈕。
+           從邀請卡進來或出錯時會自動展開 -->
+      <details class="team" id="team" hidden>
+        <summary class="team-summary">
+          <span class="team-title" id="team-title">🐾 動物園小隊</span>
+          <span class="team-more">小隊</span>
+        </summary>
+        <div class="team-body">
+          <ul class="team-members" id="team-members"></ul>
+          <p class="team-msg" id="team-msg" aria-live="polite"></p>
+          <div class="team-actions" id="team-actions"></div>
+        </div>
+      </details>
+
       <p class="legend-label">天上會掉下這些東西</p>
       <ul class="legend" id="legend"></ul>
 
@@ -78,16 +92,6 @@
         <button class="btn-icon" id="btn-sound" type="button" aria-pressed="true" aria-label="音效：開">🔊</button>
         <button class="btn-icon" id="btn-story" type="button" aria-label="看故事">📖</button>
         <button class="btn-primary" id="btn-start" type="button">開始接禮物！</button>
-      </div>
-
-      <!-- 動物園小隊（活動期間、在 LINE 中開啟時顯示）：精簡橫條，左邊隊員頭像、中間隊名與名次、右邊按鈕 -->
-      <div class="team" id="team" hidden>
-        <ul class="team-members" id="team-members"></ul>
-        <div class="team-main">
-          <h2 class="team-title" id="team-title">🐾 動物園小隊</h2>
-          <p class="team-msg" id="team-msg" aria-live="polite"></p>
-        </div>
-        <div class="team-actions" id="team-actions"></div>
       </div>
     </section>
 
@@ -456,6 +460,7 @@
       function teamMsg(text, cls) {
         el.teamMsg.textContent = text;
         el.teamMsg.className = 'team-msg' + (cls ? ' ' + cls : '');
+        if (cls === 'is-warn') el.team.open = true;   // 出錯時展開，讓玩家看得到
       }
 
       function teamVisible() {
@@ -465,9 +470,13 @@
       async function loadTeam() {
         if (!teamVisible()) { el.team.hidden = true; return; }
         el.team.hidden = false;
+        el.teamTitle.textContent = '🐾 動物園小隊';
         el.teamMembers.innerHTML = '';
         el.teamActions.innerHTML = '';
-        if (Ev.phase() === 'upcoming') return teamMsg(EVENT.label + ' 開放組隊（最多 ' + EVENT.teamSize + ' 人）');
+        if (Ev.phase() === 'upcoming') {
+          el.teamTitle.textContent = '🐾 動物園小隊・活動開始後開放';
+          return teamMsg(EVENT.label + ' 開放組隊（最多 ' + EVENT.teamSize + ' 人），隊員最高分加總拚小隊獎。');
+        }
         if (window.AppLiff.standalone) return teamMsg('從 LINE 開啟遊戲，才能建立或加入小隊。');
         if (!Ev.online()) return teamMsg('無法確認你的 LINE 身分，暫時不能組隊。', 'is-warn');
 
@@ -499,10 +508,10 @@
         const t = s.team;
         el.teamMembers.innerHTML = '';
         el.teamActions.innerHTML = '';
-        el.teamTitle.textContent = t ? t.name : '🐾 動物園小隊';
+        el.teamTitle.textContent = '🐾 ' + (t ? t.name + (t.rank ? '・第 ' + t.rank + ' 名' : '') : '組隊拚小隊獎');
 
         if (t) {
-          let msg = t.rank ? '第 ' + t.rank + ' 名・總分 ' + t.score : '隊員最高分加總';
+          let msg = (t.rank ? '小隊總分 ' + t.score + ' 分' : '還沒有分數') + '・隊員各自最高分加總（' + t.members.length + '／' + t.size + ' 人）';
           if (s.invite && s.invite.code !== t.code) msg += '（每人只能加入一隊）';
           teamMsg(msg, t.rank === 1 ? 'is-top' : '');
           // 隊員：頭像＋最高分（空位顯示虛線圈），名字放在 title／讀螢幕文字
@@ -530,13 +539,14 @@
 
         const needFriend = !s.friend;
         if (s.invite) {
-          el.teamTitle.textContent = s.invite.full ? '「' + s.invite.name + '」已滿員' : '受邀加入「' + s.invite.name + '」';
+          el.teamTitle.textContent = '🐾 ' + (s.invite.full ? '「' + s.invite.name + '」已滿員' : '受邀加入「' + s.invite.name + '」');
+          el.team.open = true;   // 從邀請卡進來：直接展開，讓朋友馬上看到「加入」
           teamMsg(s.invite.full ? '可以自己建立一支小隊！' : '目前 ' + s.invite.count + '／' + EVENT.teamSize + ' 人・加入後不能更換');
         } else {
           teamMsg('最多 ' + EVENT.teamSize + ' 人，隊員最高分加總拚小隊獎');
         }
         if (needFriend) {
-          teamMsg('先加官方帳號好友才能組隊');
+          teamMsg((s.invite ? el.teamMsg.textContent + '。' : '') + '先加官方帳號好友才能組隊');
           const url = Ev.friendUrl();
           if (url) {
             const a = document.createElement('a');

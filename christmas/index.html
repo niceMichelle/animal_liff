@@ -50,7 +50,7 @@
       <details class="event" id="event-banner" hidden>
         <summary class="event-summary">
           <span class="event-head" id="event-head"></span>
-          <span class="event-more">活動辦法</span>
+          <span class="event-more" aria-hidden="true"></span>
         </summary>
         <div class="event-body">
           <p class="event-sub" id="event-sub"></p>
@@ -63,7 +63,7 @@
       <details class="team" id="team" hidden>
         <summary class="team-summary">
           <span class="team-title" id="team-title">🐾 動物園小隊</span>
-          <span class="team-more">小隊</span>
+          <span class="team-more" aria-hidden="true"></span>
         </summary>
         <div class="team-body">
           <ul class="team-members" id="team-members"></ul>
@@ -415,7 +415,7 @@
           el.eventHead.textContent = '🎁 ' + EVENT.label + ' 個人＋小隊挑戰';
           el.eventSub.textContent = '個人第一名：' + EVENT.prizes.solo + '；小隊第一名：' + EVENT.prizes.team + '。';
         } else {
-          el.eventHead.textContent = '🎁 個人與小隊第一名都有好禮！';
+          el.eventHead.textContent = '🎁 第一名有好禮！點擊看活動辦法';
           let sub = '個人第一名：' + EVENT.prizes.solo + '；小隊第一名：' + EVENT.prizes.team + '。' +
             '只計算' + eventTypeNames() + '難度。';
           if (window.AppLiff.standalone) sub += '請從 LINE 開啟遊戲才能登上排行榜。';
@@ -514,20 +514,18 @@
           let msg = (t.rank ? '小隊總分 ' + t.score + ' 分' : '還沒有分數') + '・隊員各自最高分加總（' + t.members.length + '／' + t.size + ' 人）';
           if (s.invite && s.invite.code !== t.code) msg += '（每人只能加入一隊）';
           teamMsg(msg, t.rank === 1 ? 'is-top' : '');
-          // 隊員：頭像＋最高分（空位顯示虛線圈），名字放在 title／讀螢幕文字
+          // 隊員：一人一列（頭像｜名字｜最高分），空位顯示虛線圈
           for (let i = 0; i < t.size; i++) {
             const m = t.members[i];
             const li = document.createElement('li');
             li.className = 'team-member' + (m && m.me ? ' is-me' : '') + (m ? '' : ' is-empty');
-            li.innerHTML = '<span class="team-face' + (m ? '' : ' is-empty') + '"></span><span class="team-score"></span>';
+            li.innerHTML = '<span class="team-face' + (m ? '' : ' is-empty') + '"></span><span class="team-name"></span><span class="team-score"></span>';
             if (m) {
               li.children[0].innerHTML = Art.face(ANIMALS[m.animal] ? m.animal : window.DEFAULT_ANIMAL);
-              li.children[1].textContent = m.best ? m.best : '—';
-              li.title = m.name + (m.me ? '（你）' : '') + (m.leader ? '・隊長' : '') + '：' + (m.best || 0) + ' 分';
-              li.setAttribute('aria-label', li.title);
+              li.children[1].textContent = m.name + (m.me ? '（你）' : '') + (m.leader ? ' 👑' : '');
+              li.children[2].textContent = m.best ? m.best : '—';
             } else {
-              li.children[1].textContent = '空位';
-              li.setAttribute('aria-label', '等待夥伴加入');
+              li.children[1].textContent = '等待夥伴加入';
             }
             el.teamMembers.appendChild(li);
           }

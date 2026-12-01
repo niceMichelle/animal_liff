@@ -493,9 +493,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
   will-change: transform;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
 }
-.catcher svg { width: 100%; display: block; overflow: visible; }
+/* svg 的 viewBox 左右各多 30（-30～130），放寬成 160% 並左移 30%，動物仍和 .catcher 同大同位置；
+   多出來的空間讓變大的聖誕襪不會超出畫布（有些手機瀏覽器會把超出畫布的部分切掉） */
+.catcher svg { width: 160%; margin-left: -30%; display: block; overflow: visible; }
 /* 魔法大襪子：聖誕襪變寬（與接取範圍 ×1.6 一致），以襪口為中心，襪口仍對齊判定線 */
-.catcher .sock-wrap { transform-origin: 50% 10%; transition: transform 0.25s var(--pop); }
+.catcher .sock-wrap { transform-origin: 50px 12px; transition: transform 0.25s var(--pop); }   /* 襪口中心（SVG 座標） */
 .catcher.big .sock-wrap { transform: scale(1.6, 1.25); }
 /* 暖暖帽：頭部的金色光罩 */
 .catcher.shield::after {
@@ -512,7 +514,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
   animation: shield-pulse 0.9s ease-in-out infinite alternate;
 }
 @keyframes shield-pulse { to { opacity: 0.55; } }
-.catcher .sock { transform-origin: 50% 10%; }
+.catcher .sock { transform-origin: 50px 12px; }
 .catcher.gulp .sock { animation: gulp 0.28s var(--pop); }
 @keyframes gulp {
   0%   { transform: scale(1, 1); }

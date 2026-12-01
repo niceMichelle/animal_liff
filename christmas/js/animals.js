@@ -117,11 +117,13 @@ function scarfOf(a) {
 }
 
 window.XmasArt = {
+  // 畫布左右各多留 30 單位（viewBox -30～130），聖誕襪變大時才不會超出畫布被切掉；
+  // CSS 會把 svg 放寬成 160% 並往左移 30%，所以動物在畫面上的大小與位置不變。
   // 動物頭頂著聖誕襪（不畫手），襪口朝上接禮物。接到東西時襪子（.sock）鼓起來、魔法大襪子時外層（.sock-wrap）變寬，動畫都由 CSS 控制
   catcher(key) {
     const a = animalOf(key);
     return `
-      <svg viewBox="0 0 100 120" aria-hidden="true">
+      <svg viewBox="-30 0 160 120" aria-hidden="true">
         <g class="sock-wrap"><g class="sock">
           <path d="M26 18 H74 V40 C74 46 78 50 86 52 C96 55 94 70 82 70 H56 C38 70 28 60 26 48 Z" fill="#d9283f" stroke="#7d0f22" stroke-width="2" stroke-linejoin="round"/>
           <path d="M40 34 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4" fill="none" stroke="#2f8f5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>

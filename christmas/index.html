@@ -151,7 +151,7 @@
 
       <div class="end-actions">
         <button class="btn-primary btn-green" id="btn-invite" type="button" hidden>邀朋友加入小隊</button>
-        <button class="btn-primary" id="btn-share" type="button" hidden>傳給好友挑戰</button>
+        <button class="btn-primary btn-gold" id="btn-share" type="button" hidden>傳給好友挑戰</button>
         <p class="share-status" id="share-status" aria-live="polite"></p>
         <button class="btn-primary" id="btn-again" type="button">再玩一次</button>
         <div class="end-row">
@@ -179,7 +179,7 @@
       <div class="story-scene" id="story-scene" aria-hidden="true"></div>
       <div class="story-speaker">
         <span class="story-avatar" id="story-avatar"></span>
-        <span class="story-name" id="story-name">導覽員史蒂夫</span>
+        <span class="story-name" id="story-name">史蒂夫</span>
       </div>
       <p class="story-text" id="story-text" aria-live="polite"></p>
       <div class="story-dots" id="story-dots"></div>
@@ -527,12 +527,13 @@
               li.children[1].textContent = m.name + (m.me ? '（你）' : '') + (m.leader ? ' 👑' : '');
               li.children[2].textContent = m.best ? m.best : '—';
             } else {
-              li.children[1].textContent = '等待夥伴加入';
+              // 送出過邀請才顯示「等待夥伴加入」，否則只是「空位」
+              li.children[1].textContent = invitedTo(t.code) ? '等待夥伴加入' : '空位';
             }
             el.teamMembers.appendChild(li);
           }
           if (t.members.length < t.size && window.AppLiff.canShare()) {
-            el.teamActions.appendChild(button('邀請', 'btn-primary btn-green btn-small', inviteFriends));
+            el.teamActions.appendChild(button('邀請', 'btn-primary btn-green btn-invite', inviteFriends));
           }
           return;
         }
@@ -570,11 +571,20 @@
           () => teamAction(() => Ev.createTeam(currentAnimal))));
       }
 
+      // 這台手機是否送出過這支小隊的邀請（只記在本機，用來決定空位顯示「等待夥伴加入」或「空位」）
+      function invitedTo(code) {
+        return load('xmas-invited-' + code, '') === '1';
+      }
+
       async function inviteFriends() {
         const t = teamState && teamState.team;
         if (!t) return;
         const r = await window.AppLiff.shareTeamInvite({ code: t.code, name: t.name, count: t.members.length, size: t.size });
         Ev.track('share_invite', { result: r });
+        if (r === 'sent') {
+          save('xmas-invited-' + t.code, '1');
+          renderTeam();   // 空位改顯示「等待夥伴加入」
+        }
         const text = r === 'sent' ? '已送出邀請 🎁' : r === 'failed' ? '分享失敗，請稍後再試' : '';
         if (document.body.dataset.screen === 'end') el.shareStatus.textContent = text;
         else if (text) teamMsg(text);

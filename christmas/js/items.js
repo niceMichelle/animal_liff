@@ -104,7 +104,8 @@ window.XMAS_ITEMS = {
       <svg viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="46" fill="#fff3b0" opacity=".35"/>
         <path d="M30 18 H66 V44 C66 50 70 54 78 56 C90 59 88 78 74 78 H50 C36 78 30 68 30 56 Z" fill="#2f8f5b" stroke="#c9f0d6" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M38 40 l5 5 l5 -5 l5 5 l5 -5" fill="none" stroke="#ffd76a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="42" r="11" fill="#fffaf0"/>
+        <image href="${CIRCLE_LOGO}" x="38" y="32" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>
         <rect x="24" y="10" width="48" height="14" rx="7" fill="#fffaf0" stroke="#d8d2c4" stroke-width="2"/>
         <path d="M84 14 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5 Z M14 62 l2 4.5 l4.5 2 l-4.5 2 l-2 4.5 l-2 -4.5 l-4.5 -2 l4.5 -2 Z" fill="#ffe27a"/>
       </svg>`,

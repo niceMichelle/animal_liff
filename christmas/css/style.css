@@ -329,6 +329,8 @@ button { font: inherit; color: inherit; }
 .btn-primary:active { transform: translateY(2px) scale(0.98); }
 .btn-primary:disabled { opacity: 0.6; }
 a.btn-primary { display: block; text-decoration: none; text-align: center; }
+/* 金色按鈕（結算畫面「傳給好友挑戰」，和紅色「再玩一次」、綠色「邀朋友」區分） */
+.btn-gold { background: linear-gradient(180deg, #ffe38f, #e8b02e); color: #3a2400; box-shadow: 0 6px 22px rgba(232, 176, 46, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
 .btn-green { background: linear-gradient(180deg, #45b077, var(--c-green)); box-shadow: 0 6px 22px rgba(47, 143, 91, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
 .btn-icon {
   flex: none;
@@ -689,6 +691,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 .team-actions:empty { display: none; }
 .team-actions .btn-primary { width: auto; padding: 9px 18px; font-size: 0.88rem; }
 .team-actions a.btn-primary { display: inline-block; }
+/* 邀請按鈕：整列寬、加大，是小隊區最主要的動作 */
+.team-actions .btn-primary.btn-invite { flex: 1; width: 100%; padding: 13px 20px; font-size: 1rem; }
 
 /* 排行榜 */
 .rank {
@@ -782,7 +786,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 .story-dots span.on { background: var(--c-gold); }
 .story-actions { display: flex; gap: 10px; }
 
-.gift-rain { animation: gift-rain 2.4s ease-in infinite; transform-box: fill-box; }
+.gift-rain { animation: gift-rain 2.4s ease-in infinite both; transform-box: fill-box; }   /* both：等待前先隱藏，禮物才會一個一個出現 */
 @keyframes gift-rain {
   from { transform: translateY(-20px); opacity: 0; }
   20%  { opacity: 1; }

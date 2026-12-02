@@ -579,7 +579,10 @@
       async function inviteFriends() {
         const t = teamState && teamState.team;
         if (!t) return;
-        const r = await window.AppLiff.shareTeamInvite({ code: t.code, name: t.name, count: t.members.length, size: t.size });
+        const r = await window.AppLiff.shareTeamInvite({
+          code: t.code, name: t.name, count: t.members.length, size: t.size,
+          animals: t.members.map((m) => m.animal), prize: EVENT.prizes.team,
+        });
         Ev.track('share_invite', { result: r });
         if (r === 'sent') {
           save('xmas-invited-' + t.code, '1');

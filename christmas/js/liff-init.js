@@ -169,17 +169,59 @@ window.AppLiff = {
     }));
   },
 
-  // 傳隊伍邀請卡。好友點開後會看到「加入小隊」。
-  shareTeamInvite({ code, name, count, size }) {
+  // 動物頭像 PNG 的公開網址（Flex Message 不能顯示 SVG，只能用 HTTPS 的 PNG／JPG）。
+  // 圖檔在 christmas/img/faces/<動物>.png（空位是 empty.png），跟遊戲一起部署；不是 HTTPS 時回 null。
+  _faceUrl(key) {
+    const k = key === 'empty' || (window.XMAS_ANIMALS && window.XMAS_ANIMALS[key]) ? key : window.DEFAULT_ANIMAL;
+    const u = new URL('img/faces/' + k + '.png', window.location.href);
+    return u.protocol === 'https:' ? u.origin + u.pathname : null;
+  },
+
+  // 傳隊伍邀請卡：誰邀請、隊名、隊員動物頭像（空位顯示虛線圈）、人數、小隊獎品。好友點開後會看到「加入小隊」。
+  shareTeamInvite({ code, name, count, size, animals = [], prize = '' }) {
     const who = this._myName();
-    return this._share(this._card({
-      altText: who + ' 邀請你加入「' + name + '」一起接聖誕禮物 🎁',
-      eyebrow: '🎄 Circle 聖誕禮物雨 · 動物園小隊',
-      lines: [who + ' 邀請你加入', name, '目前 ' + count + '／' + size + ' 人・隊伍分數是大家的最佳分加總'],
-      big: null,
-      button: '加入小隊',
-      uri: 'https://liff.line.me/' + LIFF_ID + '?team=' + encodeURIComponent(code) + '&src=invite',
-    }));
+    const faces = [];
+    for (let i = 0; i < size; i++) {
+      const url = this._faceUrl(i < animals.length ? animals[i] : 'empty');
+      if (url) faces.push({ type: 'image', url, size: 'full', aspectMode: 'fit', aspectRatio: '10:9', flex: 1 });
+    }
+    const body = [
+      { type: 'text', text: '🎄 Circle 聖誕禮物雨 · 動物園小隊', size: 'xs', color: '#ffd76a' },
+      { type: 'text', text: who + ' 邀請你加入', size: 'sm', color: '#cfe0ff', margin: 'md', wrap: true },
+      { type: 'text', text: name, size: 'xl', weight: 'bold', color: '#ffffff', wrap: true },
+    ];
+    if (faces.length) {
+      body.push({ type: 'box', layout: 'horizontal', spacing: 'md', margin: 'lg', contents: faces });
+    }
+    body.push({ type: 'text', text: '目前 ' + count + '／' + size + ' 人・還差 ' + Math.max(0, size - count) + ' 位夥伴', size: 'sm', color: '#a9bad8', align: 'center', margin: 'sm' });
+    if (prize) {
+      body.push({
+        type: 'box', layout: 'vertical', margin: 'lg', paddingAll: '10px', cornerRadius: '10px',
+        backgroundColor: '#3a2e12', borderColor: '#ffd76a', borderWidth: '1px',
+        contents: [
+          { type: 'text', text: '🏆 小隊第一名有獎', size: 'sm', weight: 'bold', color: '#ffd76a' },
+          { type: 'text', text: prize, size: 'sm', color: '#fff3cf', wrap: true, margin: 'xs' },
+        ],
+      });
+    }
+    body.push({ type: 'text', text: '小隊分數＝隊員各自最佳分加總，一起來拚！', size: 'xs', color: '#cfe0ff', wrap: true, margin: 'md' });
+    return this._share({
+      type: 'flex',
+      altText: who + ' 邀請你加入「' + name + '」，小隊第一名有獎品 🎁',
+      contents: {
+        type: 'bubble',
+        size: 'kilo',
+        styles: { body: { backgroundColor: '#13233f' }, footer: { backgroundColor: '#13233f' } },
+        body: { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '20px', contents: body },
+        footer: {
+          type: 'box', layout: 'vertical', paddingAll: '12px',
+          contents: [{
+            type: 'button', style: 'primary', color: '#2f8f5b', height: 'sm',
+            action: { type: 'uri', label: '加入小隊', uri: 'https://liff.line.me/' + LIFF_ID + '?team=' + encodeURIComponent(code) + '&src=invite' },
+          }],
+        },
+      },
+    });
   },
 
   close() {

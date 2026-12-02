@@ -576,11 +576,20 @@
         return load('xmas-invited-' + code, '') === '1';
       }
 
+      // 邀請卡上的隊名：隊長自己傳時，把遮蔽的名字換回自己的 LINE 名稱（例「林*華的長頸鹿隊」→「林小華的長頸鹿隊」）。
+      // 只用在邀請卡（收件人是自己的朋友）；排行榜與遊戲畫面仍顯示遮蔽的隊名。隊員傳的邀請卡維持遮名（拿不到隊長全名）。
+      function inviteTeamName(t) {
+        const me = window.AppLiff.profile && window.AppLiff.profile.displayName;
+        const leader = t.members.find((m) => m.leader);
+        if (!t.leader || !me || !leader || !t.name.startsWith(leader.name)) return t.name;
+        return me + t.name.slice(leader.name.length);
+      }
+
       async function inviteFriends() {
         const t = teamState && teamState.team;
         if (!t) return;
         const r = await window.AppLiff.shareTeamInvite({
-          code: t.code, name: t.name, count: t.members.length, size: t.size,
+          code: t.code, name: inviteTeamName(t), count: t.members.length, size: t.size,
           animals: t.members.map((m) => m.animal), prize: EVENT.prizes.team,
         });
         Ev.track('share_invite', { result: r });

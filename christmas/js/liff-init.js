@@ -177,7 +177,7 @@ window.AppLiff = {
     return u.protocol === 'https:' ? u.origin + u.pathname : null;
   },
 
-  // 傳隊伍邀請卡：誰邀請、隊名、隊員動物頭像（空位顯示虛線圈）、人數、小隊獎品。好友點開後會看到「加入小隊」。
+  // 傳隊伍邀請卡：活動標題（最大字）、誰邀請、隊名、隊員動物頭像（空位顯示虛線圈）、人數、小隊獎品。好友點開後會看到「加入小隊」。
   shareTeamInvite({ code, name, count, size, animals = [], prize = '' }) {
     const who = this._myName();
     const faces = [];
@@ -186,7 +186,7 @@ window.AppLiff = {
       if (url) faces.push({ type: 'image', url, size: 'full', aspectMode: 'fit', aspectRatio: '10:9', flex: 1 });
     }
     const body = [
-      { type: 'text', text: '🎄 Circle 聖誕禮物雨 · 動物園小隊', size: 'xs', color: '#ffd76a' },
+      { type: 'text', text: '🎄 Circle 聖誕禮物雨\n活動熱烈開跑中！', size: 'xxl', weight: 'bold', color: '#ffd76a', wrap: true },
       { type: 'text', text: who + ' 邀請你加入', size: 'sm', color: '#cfe0ff', margin: 'md', wrap: true },
       { type: 'text', text: name, size: 'xl', weight: 'bold', color: '#ffffff', wrap: true },
     ];
@@ -204,7 +204,6 @@ window.AppLiff = {
         ],
       });
     }
-    body.push({ type: 'text', text: '小隊分數＝隊員各自最佳分加總，一起來拚！', size: 'xs', color: '#cfe0ff', wrap: true, margin: 'md' });
     return this._share({
       type: 'flex',
       altText: who + ' 邀請你加入「' + name + '」，小隊第一名有獎品 🎁',

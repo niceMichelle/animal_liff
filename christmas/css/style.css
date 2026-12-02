@@ -785,6 +785,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 .story-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--c-line); }
 .story-dots span.on { background: var(--c-gold); }
 .story-actions { display: flex; gap: 10px; }
+/* 「跳過」只占需要的寬度，主按鈕吃剩下的；文字不換行（「開始幫忙！」在窄螢幕會被擠成兩行） */
+.story-actions .btn-ghost { flex: 0 0 auto; padding-left: 20px; padding-right: 20px; }
+.story-actions .btn-primary { flex: 1 1 auto; min-width: 0; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 
 .gift-rain { animation: gift-rain 2.4s ease-in infinite both; transform-box: fill-box; }   /* both：等待前先隱藏，禮物才會一個一個出現 */
 @keyframes gift-rain {

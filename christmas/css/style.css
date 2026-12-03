@@ -52,13 +52,22 @@ button { font: inherit; color: inherit; }
 /* 月亮從左下雪丘後方升起（放在 .hills 之前，下緣被雪丘蓋住），不會擋到上方標題 */
 .moon {
   position: absolute;
-  bottom: 8vh;
+  bottom: calc(12vh - 16px);   /* 雪丘在這個位置約 12vh 高：露出上方約 2/3 */
   left: 18%;
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #fffdf4, #f4ead0 60%, #e2d3ad);
-  box-shadow: 0 0 26px rgba(255, 244, 210, 0.45);
+  /* 坑洞：每個是一層小橢圓漸層（中間較暗、邊緣淡出），疊在底色上；右下用內陰影做出立體感 */
+  background:
+    radial-gradient(circle at 62% 30%, rgba(170, 150, 110, 0.55) 0 7%, rgba(170, 150, 110, 0.18) 9%, transparent 11%),
+    radial-gradient(ellipse 15% 13% at 34% 58%, rgba(160, 140, 100, 0.5) 0 45%, rgba(255, 250, 230, 0.35) 70%, transparent 100%),
+    radial-gradient(circle at 70% 64%, rgba(165, 145, 105, 0.45) 0 5%, transparent 8%),
+    radial-gradient(circle at 48% 80%, rgba(165, 145, 105, 0.4) 0 4%, transparent 6.5%),
+    radial-gradient(circle at 26% 34%, rgba(170, 150, 110, 0.35) 0 3.5%, transparent 5.5%),
+    radial-gradient(circle at 82% 46%, rgba(165, 145, 105, 0.35) 0 3%, transparent 5%),
+    radial-gradient(ellipse 30% 22% at 55% 45%, rgba(200, 182, 140, 0.35), transparent 70%),
+    radial-gradient(circle at 38% 34%, #fffdf4, #f4ead0 60%, #e2d3ad);
+  box-shadow: 0 0 26px rgba(255, 244, 210, 0.45), inset -6px -7px 12px rgba(150, 125, 80, 0.35);
   transition: opacity 0.4s;
 }
 
@@ -191,8 +200,9 @@ button { font: inherit; color: inherit; }
   margin-bottom: 1.2rem;
 }
 
-/* 首頁底部多留一段夜空，捲到最下面時雪丘與月亮完整露在按鈕下方，不會被按鈕切過 */
-#screen-start { padding-bottom: calc(11vh + 64px); }
+/* 首頁與結算頁底部多留一段夜空，捲到最下面時雪丘與月亮完整露在按鈕下方，不會被按鈕切過
+   （遊戲中畫面不加：場地要盡量大，而且沒有底部按鈕） */
+#screen-start, #screen-end { padding-bottom: calc(11vh + 64px); }
 
 /* —— 物件圖鑑 —— */
 .legend-label { font-size: 0.78rem; color: var(--c-snow-dim); margin: 0.9rem auto 0.5rem; letter-spacing: 0.2em; }

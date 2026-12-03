@@ -49,12 +49,13 @@ button { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
+/* 月亮從左下雪丘後方升起（放在 .hills 之前，下緣被雪丘蓋住），不會擋到上方標題 */
 .moon {
   position: absolute;
-  top: 2.5%;
-  right: 6%;
-  width: 56px;
-  height: 56px;
+  bottom: 8vh;
+  left: 18%;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: radial-gradient(circle at 38% 34%, #fffdf4, #f4ead0 60%, #e2d3ad);
   box-shadow: 0 0 26px rgba(255, 244, 210, 0.45);
@@ -190,8 +191,11 @@ button { font: inherit; color: inherit; }
   margin-bottom: 1.2rem;
 }
 
+/* 首頁底部多留一段夜空，捲到最下面時雪丘與月亮完整露在按鈕下方，不會被按鈕切過 */
+#screen-start { padding-bottom: calc(11vh + 64px); }
+
 /* —— 物件圖鑑 —— */
-.legend-label { font-size: 0.78rem; color: var(--c-snow-dim); margin: 0 auto 0.5rem; letter-spacing: 0.2em; }
+.legend-label { font-size: 0.78rem; color: var(--c-snow-dim); margin: 0.9rem auto 0.5rem; letter-spacing: 0.2em; }
 .legend {
   list-style: none;
   display: grid;
@@ -627,19 +631,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
   border: 1px solid rgba(255, 215, 106, 0.45);
   background: linear-gradient(135deg, rgba(217, 40, 63, 0.18), rgba(47, 143, 91, 0.16));
 }
-/* 折頁：summary 一行標題＋右邊「活動辦法 ▾」 */
+/* 折頁：summary 一行標題＋右邊「活動辦法 ▾」（放不下時「活動辦法 ▾」換到下一行靠右） */
+.event, .team { margin-bottom: 0.5rem; }
 .event { padding: 0; }
 .event-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   padding: 11px 14px;
   cursor: pointer;
   list-style: none;
 }
 .event-summary::-webkit-details-marker { display: none; }
-.event-head { flex: 1; font-size: 0.92rem; font-weight: 700; color: var(--c-gold); line-height: 1.4; }
-.event-more { flex: none; font-size: 0.75rem; color: var(--c-snow-dim); white-space: nowrap; }
+.event-head { flex: 1 1 auto; font-size: 0.92rem; font-weight: 700; color: var(--c-gold); line-height: 1.4; }
+.event-more { flex: none; margin-left: auto; font-size: 0.75rem; color: var(--c-snow-dim); white-space: nowrap; }
 .event-more::after { content: ' ▾'; display: inline-block; transition: transform 0.2s; }
 .event[open] .event-more::after { transform: rotate(180deg); }
 .event-body { padding: 0 14px 12px; }
@@ -654,15 +660,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 }
 .team-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   padding: 11px 14px;
   cursor: pointer;
   list-style: none;
 }
 .team-summary::-webkit-details-marker { display: none; }
-.team-title { flex: 1; min-width: 0; font-size: 0.92rem; font-weight: 700; color: var(--c-green-hi); line-height: 1.4; }
-.team-more { flex: none; font-size: 0.75rem; color: var(--c-snow-dim); white-space: nowrap; }
+.team-title { flex: 1 1 auto; min-width: 0; font-size: 0.92rem; font-weight: 700; color: var(--c-green-hi); line-height: 1.4; }
+.team-more { flex: none; margin-left: auto; font-size: 0.75rem; color: var(--c-snow-dim); white-space: nowrap; }
 .team-more::after { content: ' ▾'; display: inline-block; transition: transform 0.2s; }
 .team[open] .team-more::after { transform: rotate(180deg); }
 .team-body { padding: 0 14px 12px; }

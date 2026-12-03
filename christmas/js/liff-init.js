@@ -98,6 +98,37 @@ window.AppLiff = {
     try { return window.liff.getIDToken() || null; } catch (_) { return null; }
   },
 
+  // ID token 是否還能用（離過期至少 marginMs）。LIFF 只在 init 時拿一次 token、之後不會自己更新，
+  // 頁面開久了（或從背景切回來）就會過期，伺服器向 LINE 驗證會得到 invalid_token。
+  // 只用來決定要不要換新 token；身分仍以伺服器向 LINE 驗證的結果為準。無法判斷時當作可用，交給伺服器。
+  tokenFresh(marginMs = 120000) {
+    if (this.standalone || !window.liff || typeof window.liff.getDecodedIDToken !== 'function') return true;
+    try {
+      const d = window.liff.getDecodedIDToken();
+      if (!d || !d.exp) return true;
+      return d.exp * 1000 - Date.now() > marginMs;
+    } catch (_) { return true; }
+  },
+
+  // 換新 token：登出後重新載入頁面，LIFF 重新登入時會拿到新的 token（LINE 內自動完成；外部瀏覽器走 init 裡的 liff.login）。
+  // 回傳 true 表示頁面正在重新載入。30 秒內只重試一次，避免換不到新 token 時一直重新載入。
+  refreshToken() {
+    const KEY = 'xmas-token-refresh';
+    let last = 0;
+    try { last = Number(sessionStorage.getItem(KEY)) || 0; } catch (_) { /* 不能用 sessionStorage 時照樣重試 */ }
+    if (Date.now() - last < 30000) return false;
+    try { sessionStorage.setItem(KEY, String(Date.now())); } catch (_) { /* 同上 */ }
+    try { window.liff.logout(); } catch (_) { /* 照樣重新載入 */ }
+    window.location.reload();
+    return true;
+  },
+
+  // 需要向伺服器證明身分前呼叫：token 還能用回 true；過期且正在重新載入換新時回 false（呼叫端就不要繼續）
+  ensureToken() {
+    if (this.tokenFresh()) return true;
+    return !this.refreshToken();
+  },
+
   // 是否為官方帳號好友：'y'／'n'；拿不到（瀏覽器直開、LIFF 未連結官方帳號）時回 ''。只用於成效統計。
   async friendship() {
     if (this.standalone || !window.liff || typeof window.liff.getFriendship !== 'function') return '';

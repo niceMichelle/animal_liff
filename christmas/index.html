@@ -43,7 +43,7 @@
     <section class="screen is-active" id="screen-start" aria-labelledby="start-title">
       <p class="eyebrow">Circle 動物園 · 平安夜</p>
       <h1 class="title" id="start-title">Circle 聖誕禮物雨</h1>
-      <p class="lede">聖誕老公公的禮物從天上撒下來了！<br />和頂著聖誕襪的動物夥伴一起，30 秒內接住禮物，<br />小心煤炭和雪球。</p>
+      <p class="lede">和動物夥伴一起，30秒內接禮物！<br />小心煤炭和雪球！</p>
 
       <!-- 活動橫幅：個人＋隊伍排行榜（期間外自動隱藏，設定在 js/event.js） -->
       <!-- 平常只顯示一行標題，點開才看獎項說明與完整辦法（避免首頁太長） -->
@@ -453,7 +453,7 @@
         team_full: '這支小隊已經滿 ' + EVENT.teamSize + ' 人了，可以自己建立一隊！',
         no_team: '找不到這支小隊，邀請連結可能不完整。',
         out_of_window: '不在活動期間內，暫時不能組隊。',
-        invalid_token: '無法確認你的 LINE 身分，請關閉後重新開啟。',
+        invalid_token: 'LINE 登入已過期或無法確認身分，請關閉遊戲後重新開啟。',
         bad_animal: '請先選一位動物夥伴。',
       };
 
@@ -487,12 +487,14 @@
           renderTeam();
         } catch (err) {
           console.warn('讀取小隊失敗：', err);
-          teamMsg('小隊資料載入失敗（代碼：' + errorCode(err) + '）。', 'is-warn');
+          const code = errorCode(err);
+          teamMsg(code === 'invalid_token' ? TEAM_ERR.invalid_token : '小隊資料載入失敗（代碼：' + code + '）。', 'is-warn');
           el.teamActions.appendChild(button('重新載入', 'btn-ghost btn-small', loadTeam));
         }
       }
 
       async function teamAction(fn) {
+        if (!window.AppLiff.ensureToken()) return;   // 登入過期：頁面重新載入換新
         el.teamActions.querySelectorAll('button').forEach((b) => { b.disabled = true; });
         try {
           teamState = await fn();
@@ -588,6 +590,7 @@
       async function inviteFriends() {
         const t = teamState && teamState.team;
         if (!t) return;
+        if (!window.AppLiff.ensureToken()) return;   // 登入過期：頁面重新載入換新（分享紀錄也要帶有效身分）
         const r = await window.AppLiff.shareTeamInvite({
           code: t.code, name: inviteTeamName(t), count: t.members.length, size: t.size,
           animals: t.members.map((m) => m.animal), prize: EVENT.prizes.team,
@@ -837,6 +840,8 @@
       }
 
       async function startGame() {
+        // 計分局開局前確認 LINE 登入還沒過期；過期時頁面會重新載入換新，回來再按一次開始
+        if (Ev.eligible(currentType) && !window.AppLiff.ensureToken()) return;
         sfx.unlock().catch(() => { /* 音效不可用時照樣能玩 */ });
         if (game) game.stop();
         clearCountdown();
@@ -1000,7 +1005,9 @@
         } catch (err) {
           console.warn('上傳成績失敗：', err);
           const code = errorCode(err);
-          rankMsg('成績上傳失敗（代碼：' + code + '）' + (code === 'network' ? '，請確認網路後再玩一次。' : '。'), 'is-warn');
+          rankMsg(code === 'invalid_token'
+            ? 'LINE 登入已過期，這局成績未上傳。請關閉遊戲後重新開啟再挑戰（代碼：invalid_token）。'
+            : '成績上傳失敗（代碼：' + code + '）' + (code === 'network' ? '，請確認網路後再玩一次。' : '。'), 'is-warn');
         }
       }
 

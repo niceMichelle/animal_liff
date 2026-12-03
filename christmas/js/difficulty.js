@@ -25,7 +25,7 @@ window.XMAS_DIFFICULTY = {
     name: '挑戰',
     desc: '越後面越快，煤炭和雪球也變多',
     duration: 30,
-    fallStart: 2300, fallEnd: 1350,
+    fallStart: 1900, fallEnd: 1050,   // 實測後調快（原 2300 → 1350）
     gapStart: 800,   gapEnd: 430,
     badRate: 0.25,
     maxFalling: 3,

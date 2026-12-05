@@ -49,17 +49,13 @@
       <p class="lede">和動物夥伴一起，30秒內接禮物！<br />小心煤炭和雪球！</p>
 
       <!-- 活動橫幅：個人＋隊伍排行榜（期間外自動隱藏，設定在 js/event.js） -->
-      <!-- 平常只顯示一行標題，點開才看獎項說明與完整辦法（避免首頁太長） -->
-      <details class="event" id="event-banner" hidden>
-        <summary class="event-summary">
+      <!-- 首頁只顯示一行標題，點了用彈出視窗看獎項與完整辦法（避免首頁太長） -->
+      <button class="event" id="event-banner" type="button" aria-haspopup="dialog" aria-controls="rules" hidden>
+        <span class="event-summary">
           <span class="event-head" id="event-head"></span>
           <span class="event-more">活動辦法</span>
-        </summary>
-        <div class="event-body">
-          <p class="event-sub" id="event-sub"></p>
-          <ol class="event-rules" id="event-rules"></ol>
-        </div>
-      </details>
+        </span>
+      </button>
 
       <!-- 動物園小隊（活動期間、在 LINE 中開啟時顯示）：和活動辦法一樣收成一行，點開看隊員與按鈕。
            從邀請卡進來或出錯時會自動展開 -->
@@ -180,6 +176,18 @@
     </div>
   </div>
 
+  <!-- 活動辦法：點首頁的活動橫幅打開；內容太長時在視窗內捲動 -->
+  <div class="overlay" id="rules" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <div class="overlay-card rules-card">
+      <h2 class="overlay-title" id="rules-title">🎁 活動辦法</h2>
+      <div class="rules-body">
+        <p class="event-sub" id="event-sub"></p>
+        <ol class="event-rules" id="event-rules"></ol>
+      </div>
+      <button class="btn-primary" id="btn-rules-close" type="button">我知道了</button>
+    </div>
+  </div>
+
   <!-- 故事：導覽員史蒂夫的三格對話 -->
   <div class="overlay" id="story" role="dialog" aria-modal="true" aria-labelledby="story-name" hidden>
     <div class="overlay-card">
@@ -233,7 +241,7 @@
         bestEnd: $('best-end'), btnShare: $('btn-share'), btnInvite: $('btn-invite'), shareStatus: $('share-status'),
         btnAgain: $('btn-again'), btnHome: $('btn-home'), btnClose: $('btn-close'),
         pause: $('pause'), btnResume: $('btn-resume'), btnQuit: $('btn-quit'),
-        eventBanner: $('event-banner'), eventHead: $('event-head'), eventSub: $('event-sub'), eventRules: $('event-rules'),
+        eventBanner: $('event-banner'), rules: $('rules'), btnRulesClose: $('btn-rules-close'), eventHead: $('event-head'), eventSub: $('event-sub'), eventRules: $('event-rules'),
         team: $('team'), teamTitle: $('team-title'), teamMore: $('team-more'), teamMsg: $('team-msg'), teamMembers: $('team-members'), teamActions: $('team-actions'),
         rank: $('rank'), rankTabs: $('rank-tabs'), tabSolo: $('tab-solo'), tabTeam: $('tab-team'), rankMe: $('rank-me'), rankList: $('rank-list'),
         story: $('story'), storyScene: $('story-scene'), storyAvatar: $('story-avatar'), storyText: $('story-text'),
@@ -347,6 +355,21 @@
         save('xmas-story-seen', '1');
         el.btnStart.focus();
       }
+      // —— 活動辦法彈出視窗 ——
+      function openRules() {
+        el.rules.hidden = false;
+        el.btnRulesClose.focus();
+      }
+      function closeRules() {
+        if (el.rules.hidden) return;
+        el.rules.hidden = true;
+        el.eventBanner.focus();
+      }
+      el.eventBanner.addEventListener('click', openRules);
+      el.btnRulesClose.addEventListener('click', closeRules);
+      el.rules.addEventListener('click', (e) => { if (e.target === el.rules) closeRules(); });   // 點視窗外的暗色背景也能關
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRules(); });
+
       el.btnStory.addEventListener('click', () => { sfx.unlock().catch(() => {}); openStory(); });
       el.btnStorySkip.addEventListener('click', closeStory);
       el.btnStoryNext.addEventListener('click', () => {
@@ -440,6 +463,7 @@
           '道具：每局各會掉下 1 個「魔法大襪子」（接到後 5 秒內聖誕襪變大、更好接）和「暖暖帽」（擋下下一個煤炭或雪球，不扣分、連續不中斷）；道具不加分，沒接到也不影響連續。',
           '同分時，依達到該分數的先後排名，越早達到者名次越前面（以伺服器收到成績的時間為準；小隊以最後一位隊員達到其最高分的時間計）。',
           '獎項：個人排行榜第一名獲得' + EVENT.prizes.solo + '；小隊排行榜第一名獲得' + EVENT.prizes.team + '。同一位玩家可同時獲得個人獎與小隊獎。',
+          '小隊獎品於活動結束後統一寄送給隊長，再由隊長分送給隊員。',
           '須在 LINE 中開啟遊戲，並加入本官方帳號好友，以便通知得獎。',
           '得獎者於活動結束後 7 天內以 LINE 訊息通知。',
           '系統會自動檢查異常成績與異常組隊；主辦單位保留取消異常成績、異常隊伍及調整活動辦法的權利。',

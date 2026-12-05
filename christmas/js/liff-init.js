@@ -217,7 +217,7 @@ window.AppLiff = {
       if (url) faces.push({ type: 'image', url, size: 'full', aspectMode: 'fit', aspectRatio: '10:9', flex: 1 });
     }
     const body = [
-      { type: 'text', text: '🎄 Circle 聖誕禮物雨\n活動熱烈開跑中！', size: 'xxl', weight: 'bold', color: '#ffd76a', wrap: true },
+      { type: 'text', text: '🎄 Circle 聖誕禮物雨\n活動熱烈開跑中！', size: 'lg', weight: 'bold', color: '#ffd76a', wrap: true },
       { type: 'text', text: who + ' 邀請你加入', size: 'sm', color: '#cfe0ff', margin: 'md', wrap: true },
       { type: 'text', text: name, size: 'xl', weight: 'bold', color: '#ffffff', wrap: true },
     ];

@@ -697,6 +697,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 /* 折頁：summary 一行標題＋右邊「活動辦法 ▾」（放不下時「活動辦法 ▾」換到下一行靠右） */
 .event, .team { margin-bottom: 0.5rem; }
 .event { padding: 0; }
+button.event { display: block; font: inherit; color: inherit; cursor: pointer; }
+button.event:active { transform: scale(0.99); }
 .event-summary {
   display: flex;
   flex-wrap: wrap;
@@ -706,12 +708,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
   cursor: pointer;
   list-style: none;
 }
-.event-summary::-webkit-details-marker { display: none; }
 .event-head { flex: 1 1 auto; font-size: 0.92rem; font-weight: 700; color: var(--c-gold); line-height: 1.4; }
 .event-more { flex: none; margin-left: auto; font-size: 0.75rem; color: var(--c-snow-dim); white-space: nowrap; }
-.event-more::after { content: '▾'; display: inline-block; margin-left: 3px; font-size: 1.5em; line-height: 0; vertical-align: -0.12em; transition: transform 0.2s; }
-.event[open] .event-more::after { transform: rotate(180deg); }
-.event-body { padding: 0 14px 12px; }
+.event-more::after { content: '▸'; display: inline-block; margin-left: 3px; font-size: 1.5em; line-height: 0; vertical-align: -0.12em; }   /* 向右：點了會開視窗 */
 .event-sub { font-size: 0.8rem; line-height: 1.7; color: var(--c-snow); }
 .event-rules { padding-left: 1.3em; margin-top: 6px; font-size: 0.76rem; line-height: 1.75; color: var(--c-snow-dim); }
 
@@ -828,6 +827,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 }
 .overlay-title { font-size: 1.3rem; color: var(--c-gold); }
 .overlay-text { font-size: 0.86rem; color: var(--c-snow-dim); margin-bottom: 6px; }
+/* 活動辦法視窗：比暫停視窗寬一點、靠左排；內容太長時只捲中間，標題與按鈕固定 */
+.rules-card { max-width: 400px; max-height: calc(100dvh - 32px); padding: 20px 18px 18px; text-align: left; }
+.rules-card .overlay-title { text-align: center; font-size: 1.15rem; }
+.rules-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+.rules-body .event-sub { font-size: 0.86rem; }
+.rules-body .event-rules { margin-top: 8px; font-size: 0.8rem; }
 
 .story-scene {
   position: relative;

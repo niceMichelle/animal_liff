@@ -124,7 +124,7 @@ window.XmasEvent = {
     });
   },
 
-  // —— 動物園小隊 ——
+  // —— 禮物攔截小隊 ——
   // 都回傳 { ok, friend, team, invite? }：
   //   friend：是否已加官方帳號好友
   //   team：{ code, name, leader, size, score, rank, total, members: [{ name, animal, best, me }] } 或 null

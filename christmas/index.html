@@ -57,11 +57,17 @@
         </span>
       </button>
 
-      <!-- 動物園小隊（活動期間、在 LINE 中開啟時顯示）：和活動辦法一樣收成一行，點開看隊員與按鈕。
+      <!-- 動物夥伴放在小隊前面：組隊時會用目前選的夥伴，組隊後不能更換 -->
+      <fieldset class="pick">
+        <legend class="pick-label">選一位動物夥伴</legend>
+        <div class="pick-options" id="pick-options"></div>
+      </fieldset>
+
+      <!-- 禮物攔截小隊（活動期間、在 LINE 中開啟時顯示）：收成一行折頁，點開看隊員與按鈕。
            從邀請卡進來或出錯時會自動展開 -->
       <details class="team" id="team" hidden>
         <summary class="team-summary">
-          <span class="team-title" id="team-title">🐾 動物園小隊</span>
+          <span class="team-title" id="team-title">🐾 禮物攔截小隊</span>
           <span class="team-more" id="team-more">我的小隊</span>
         </summary>
         <div class="team-body">
@@ -73,11 +79,6 @@
 
       <p class="legend-label">天上會掉下這些東西</p>
       <ul class="legend" id="legend"></ul>
-
-      <fieldset class="pick">
-        <legend class="pick-label">選一位動物夥伴</legend>
-        <div class="pick-options" id="pick-options"></div>
-      </fieldset>
 
       <fieldset class="diff" id="diff">
         <legend class="diff-label">選擇難度</legend>
@@ -368,6 +369,7 @@
       el.eventBanner.addEventListener('click', openRules);
       el.btnRulesClose.addEventListener('click', closeRules);
       el.rules.addEventListener('click', (e) => { if (e.target === el.rules) closeRules(); });   // 點視窗外的暗色背景也能關
+
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRules(); });
 
       el.btnStory.addEventListener('click', () => { sfx.unlock().catch(() => {}); openStory(); });
@@ -405,6 +407,7 @@
             currentAnimal = key;
             save('xmas-animal', key);
             el.catcher.innerHTML = Art.catcher(key);
+            updatePickNote();
           });
           el.pickOptions.appendChild(label);
         });
@@ -458,7 +461,7 @@
         const rules = [
           '活動期間：' + EVENT.label + '（台灣時間），以伺服器收到成績的時間為準。',
           '計分難度：' + eventTypeNames() + '。個人排行榜以每位玩家自己的最高分排名。',
-          '動物園小隊：每隊最多 ' + EVENT.teamSize + ' 人；每人只能加入一隊，加入後不能更換或退出。建立或加入小隊前，須先加入本官方帳號好友。',
+          '禮物攔截小隊：每隊最多 ' + EVENT.teamSize + ' 人；每人只能加入一隊，加入後不能更換或退出。建立或加入小隊前，須先加入本官方帳號好友。',
           '小隊分數＝隊員各自最高分的加總；若因同時加入而超過 ' + EVENT.teamSize + ' 人，只計算最早加入的 ' + EVENT.teamSize + ' 位。',
           '道具：每局各會掉下 1 個「魔法大襪子」（接到後 5 秒內聖誕襪變大、更好接）和「暖暖帽」（擋下下一個煤炭或雪球，不扣分、連續不中斷）；道具不加分，沒接到也不影響連續。',
           '同分時，依達到該分數的先後排名，越早達到者名次越前面（以伺服器收到成績的時間為準；小隊以最後一位隊員達到其最高分的時間計）。',
@@ -477,7 +480,7 @@
         });
       }
 
-      // —— 動物園小隊 ——
+      // —— 禮物攔截小隊 ——
       const TEAM_ERR = {
         not_friend: '要先加入官方帳號好友，才能建立或加入小隊。',
         in_team: '你已經在一支小隊裡了，每人只能加入一隊。',
@@ -494,6 +497,16 @@
         if (cls === 'is-warn') el.team.open = true;   // 出錯時展開，讓玩家看得到
       }
 
+      // 標題（折頁一行顯示）
+      function setTeamTitle(text) {
+        el.teamTitle.textContent = text;
+      }
+
+      // 折頁右邊的提示：有小隊看自己的隊，沒有就引導組隊
+      function renderTeamMore() {
+        el.teamMore.textContent = teamState && teamState.team ? '我的小隊' : '立即組隊';
+      }
+
       function teamVisible() {
         return Ev.configured() && Ev.phase() !== 'ended';
       }
@@ -501,12 +514,12 @@
       async function loadTeam() {
         if (!teamVisible()) { el.team.hidden = true; return; }
         el.team.hidden = false;
-        el.teamTitle.textContent = '🐾 動物園小隊';
+        setTeamTitle('🐾 禮物攔截小隊');
         el.teamMore.textContent = '我的小隊';
         el.teamMembers.innerHTML = '';
         el.teamActions.innerHTML = '';
         if (Ev.phase() === 'upcoming') {
-          el.teamTitle.textContent = '🐾 動物園小隊・活動開始後開放';
+          setTeamTitle('🐾 禮物攔截小隊・活動開始後開放');
           return teamMsg(EVENT.label + ' 開放組隊（最多 ' + EVENT.teamSize + ' 人），隊員最高分加總拚小隊獎。');
         }
         if (window.AppLiff.standalone) return teamMsg('從 LINE 開啟遊戲，才能建立或加入小隊。');
@@ -542,8 +555,8 @@
         const t = s.team;
         el.teamMembers.innerHTML = '';
         el.teamActions.innerHTML = '';
-        el.teamTitle.textContent = '🐾 ' + (t ? t.name + (t.rank ? '・第 ' + t.rank + ' 名' : '') : '組隊拚小隊獎');
-        el.teamMore.textContent = t ? '我的小隊' : '立即組隊';   // 右邊提示：有小隊看自己的隊，沒有就引導組隊
+        setTeamTitle('🐾 ' + (t ? t.name + (t.rank ? '・第 ' + t.rank + ' 名' : '') : '組隊拚小隊獎'));
+        renderTeamMore();
 
         if (t) {
           let msg = (t.rank ? '小隊總分 ' + t.score + ' 分' : '還沒有分數') + '・隊員各自最高分加總（' + t.members.length + '／' + t.size + ' 人）';
@@ -573,7 +586,7 @@
 
         const needFriend = !s.friend;
         if (s.invite) {
-          el.teamTitle.textContent = '🐾 ' + (s.invite.full ? '「' + s.invite.name + '」已滿員' : '受邀加入「' + s.invite.name + '」');
+          setTeamTitle('🐾 ' + (s.invite.full ? '「' + s.invite.name + '」已滿員' : '受邀加入「' + s.invite.name + '」'));
           el.team.open = true;   // 從邀請卡進來：直接展開，讓朋友馬上看到「加入」
           teamMsg(s.invite.full ? '可以自己建立一支小隊！' : '目前 ' + s.invite.count + '／' + EVENT.teamSize + ' 人・加入後不能更換');
         } else {
@@ -595,6 +608,12 @@
           el.teamActions.appendChild(button('我加好了', 'btn-ghost btn-small', loadTeam));
           return;
         }
+        // 組隊前提醒會用哪一位夥伴（組隊後不能更換）；在上方換夥伴時會即時更新
+        const note = document.createElement('p');
+        note.className = 'team-pick-note';
+        note.id = 'team-pick-note';
+        el.teamActions.appendChild(note);
+        updatePickNote();
         if (s.invite && !s.invite.full) {
           el.teamActions.appendChild(button('加入', 'btn-primary btn-green btn-small',
             () => teamAction(() => Ev.joinTeam(s.invite.code, currentAnimal))));
@@ -602,6 +621,15 @@
         el.teamActions.appendChild(button(s.invite && !s.invite.full ? '自己建一隊' : '建立小隊',
           s.invite && !s.invite.full ? 'btn-ghost btn-small' : 'btn-primary btn-green btn-small',
           () => teamAction(() => Ev.createTeam(currentAnimal))));
+      }
+
+      function updatePickNote() {
+        const note = document.getElementById('team-pick-note');
+        if (!note) return;
+        const a = ANIMALS[currentAnimal] || ANIMALS[window.DEFAULT_ANIMAL];
+        note.innerHTML = '<span class="team-face"></span><span></span>';
+        note.children[0].innerHTML = Art.face(ANIMALS[currentAnimal] ? currentAnimal : window.DEFAULT_ANIMAL);
+        note.children[1].textContent = '將帶「' + a.name + '」組隊，組隊後不能更換夥伴；想換請先在上方選。';
       }
 
       // 這台手機是否送出過這支小隊的邀請（只記在本機，用來決定空位顯示「等待夥伴加入」或「空位」）

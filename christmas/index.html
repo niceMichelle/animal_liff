@@ -466,9 +466,10 @@
           '道具：每局各會掉下 1 個「魔法大襪子」（接到後 5 秒內聖誕襪變大、更好接）和「暖暖帽」（擋下下一個煤炭或雪球，不扣分、連續不中斷）；道具不加分，沒接到也不影響連續。',
           '同分時，依達到該分數的先後排名，越早達到者名次越前面（以伺服器收到成績的時間為準；小隊以最後一位隊員達到其最高分的時間計）。',
           '獎項：個人排行榜第一名獲得' + EVENT.prizes.solo + '；小隊排行榜第一名獲得' + EVENT.prizes.team + '。同一位玩家可同時獲得個人獎與小隊獎。',
-          '小隊獎品於活動結束後統一寄送給隊長，再由隊長分送給隊員。',
+          '小隊獎品於活動結束後統一寄送給隊長，再由隊長分送給隊員。小隊獎為盲盒，將依原包裝寄出，恕不挑款式。',
           '須在 LINE 中開啟遊戲，並加入本官方帳號好友，以便通知得獎。',
           '得獎者於活動結束後 7 天內以 LINE 訊息通知。',
+          '得獎者須於收到通知後 7 天內回覆（小隊獎由隊長回覆），逾期未回覆視同放棄，取消得獎資格，該獎項不再另行頒發。',
           '系統會自動檢查異常成績與異常組隊；主辦單位保留取消異常成績、異常隊伍及調整活動辦法的權利。',
           '參加即同意蒐集你的 LINE 顯示名稱、使用者識別碼、小隊資料，以及遊戲使用紀錄（開啟與分享次數、遊玩分數、是否為官方帳號好友），僅用於排名、聯絡得獎者與活動成效統計，活動結束後刪除。',
         ];
@@ -884,7 +885,10 @@
               if (sec <= 5 && sec > 0) sfx.hurry();
             },
             end(summary) {
-              sfx.end();
+              // 時間到：引擎已停，空中物件不會再動。馬上給「時間到！」並讓剩下的物件淡出，
+              // 否則切到結算頁前（iPhone 上可能要一兩秒）畫面看起來像卡住
+              timeUp();
+              try { sfx.end(); } catch (err) { console.warn('結束音效失敗：', err); }   // 音效出錯也一定要進結算頁
               setTimeout(() => showEnd(summary), 600);
             },
           },
@@ -894,8 +898,17 @@
       function clearCountdown() {
         countdownTimers.forEach(clearTimeout);
         countdownTimers = [];
-        el.countdown.classList.remove('on');
+        el.countdown.classList.remove('on', 'is-timeup');
         el.countdown.textContent = '';
+      }
+
+      // 時間到的提示：中間大字「時間到！」停留到結算頁出現；空中還沒落下的物件淡出
+      function timeUp() {
+        el.countdown.classList.remove('on');
+        el.countdown.textContent = '時間到！';
+        void el.countdown.offsetWidth;
+        el.countdown.classList.add('is-timeup');
+        drops.forEach((d) => d.classList.add('is-gone'));
       }
 
       async function startGame() {
@@ -981,6 +994,7 @@
       // —— 結算 ——
       function showEnd(summary) {
         stopFrames();
+        clearCountdown();
         const prevBest = getBest(currentType);
         const isNew = summary.score > prevBest;
         if (isNew) save(bestKey(currentType), String(summary.score));

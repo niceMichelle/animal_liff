@@ -648,25 +648,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 .share-status:empty { display: none; }
 .end-row { display: flex; gap: 10px; }
 
-/* 結算頁緊湊版：分數、統計、排行榜都縮小一點，讓按鈕不用捲動就看得到 */
-#screen-end { justify-content: flex-start; padding-top: 4px; }
-#screen-end .eyebrow { margin-bottom: 0.4rem; }
-#screen-end .end-score { font-size: 4.2rem; line-height: 1.05; }
+/* 結算頁：分數維持原大小，統計、排行榜、按鈕間距比預設略緊，讓按鈕盡量不用捲動就看得到 */
+#screen-end { justify-content: flex-start; padding-top: 12px; }
+#screen-end .eyebrow { margin-bottom: 0.6rem; }
 /* 「新紀錄！」和稱號同一行 */
-#screen-end .end-head { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin: 0.3rem 0 0.6rem; }
+#screen-end .end-head { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin: 0.5rem 0 0.9rem; }
 #screen-end .end-title { margin: 0; font-size: 1.05rem; }
-#screen-end .end-stats { padding: 7px 4px; }
-#screen-end .end-stats span { font-size: 1.35rem; }
-#screen-end .best { margin: 0.3rem 0 0.5rem; }
-#screen-end .rank { margin-bottom: 0.7rem; padding: 10px 12px 8px; }
-#screen-end .rank-tab { padding: 5px 0; }
+#screen-end .end-stats { padding: 10px 4px; }
+#screen-end .end-stats span { font-size: 1.5rem; }
+#screen-end .best { margin: 0.4rem 0 0.7rem; }
+#screen-end .rank { margin-bottom: 0.9rem; padding: 12px 12px 10px; }
+#screen-end .rank-tab { padding: 6px 0; }
 #screen-end .rank-list { margin-top: 4px; }
-#screen-end .rank-row { padding: 3px 6px; }
+#screen-end .rank-row { padding: 4px 6px; }
 #screen-end .rank-score { font-size: 1rem; }
-#screen-end .end-actions { gap: 8px; }
-#screen-end .btn-primary { padding: 12px 14px; font-size: 1rem; }
-#screen-end .btn-ghost { padding: 10px 14px; }
-/* 邀朋友／傳給好友並排；只出現一顆時自動撐滿 */
+#screen-end .end-actions { gap: 10px; }
+#screen-end .btn-primary { padding: 14px 14px; font-size: 1rem; }
+#screen-end .btn-ghost { padding: 12px 14px; }
+/* 邀朋友／傳給好友各占一行 */
+.end-share { flex-direction: column; gap: 10px; }
 .end-share .btn-primary { min-width: 0; padding-left: 8px; padding-right: 8px; letter-spacing: 0.04em; white-space: nowrap; font-size: 0.95rem; }
 .end-share:not(:has(button:not([hidden]))) { display: none; }
 /* 回首頁｜再玩一次｜離開 同一排，再玩一次最寬 */
@@ -676,7 +676,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--c-gold); outlin
 /* 矮螢幕（LINE 內扣掉標題列後常在 600px 上下）再壓一點，按鈕仍在第一屏 */
 @media (max-height: 700px) {
   #screen-end .eyebrow { margin-bottom: 0.2rem; }
-  #screen-end .end-score { font-size: 3.4rem; }
   #screen-end .end-head { margin: 0.15rem 0 0.4rem; }
   #screen-end .end-stats { padding: 5px 4px; }
   #screen-end .end-stats span { font-size: 1.2rem; }

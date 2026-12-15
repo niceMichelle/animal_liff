@@ -17,9 +17,44 @@ window.AppLiff = {
     return new URLSearchParams(q).get(name);
   },
 
-  // 讀網址參數（?type=、?team=、?src= 等）。
-  // 透過 https://liff.line.me/{id}?team=xxx 進入時，LINE 會把原始 query 包進 liff.state。
+  // 讀網址參數（?type=、?team=、?src= 等）。網址上沒有時，改用外部瀏覽器登入前暫存的值（見 _stashParams）。
   param(name) {
+    const v = this._urlParam(name);
+    if (v) return v;
+    return (this._restored && this._restored[name]) || null;
+  },
+
+  // —— 外部瀏覽器登入會弄丟網址參數 ——
+  // 在 LINE 以外打開時要先 liff.login()，從 LINE 登入頁回來後網址上的 src／team／type 會不見
+  // （實測：帶 ?src= 從外部瀏覽器進來，事件記成未帶 src）。所以登入前先暫存，回來後讀回來、讀完就刪。
+  _restored: null,
+  _STASH_KEY: 'xmas-liff-params',
+  _STASH_NAMES: ['src', 'team', 'type'],
+  _STASH_TTL: 15 * 60 * 1000,   // 15 分鐘內登入回來才算數，避免舊的值套到之後無關的開啟
+
+  _stashParams() {
+    const p = {};
+    this._STASH_NAMES.forEach((k) => { const v = this.param(k); if (v) p[k] = String(v).slice(0, 64); });
+    if (!Object.keys(p).length) return;
+    try { localStorage.setItem(this._STASH_KEY, JSON.stringify({ at: Date.now(), p })); } catch (_) { /* 不能存就算了 */ }
+  },
+
+  _restoreParams() {
+    let s = null;
+    try {
+      s = JSON.parse(localStorage.getItem(this._STASH_KEY) || 'null');
+      localStorage.removeItem(this._STASH_KEY);
+    } catch (_) { return; }
+    const age = s && Date.now() - Number(s.at);
+    if (!s || !s.p || typeof s.p !== 'object' || !(age >= 0 && age < this._STASH_TTL)) return;
+    if (this._STASH_NAMES.some((k) => this._urlParam(k))) return;   // 網址自己有參數就以網址為準
+    const r = {};
+    this._STASH_NAMES.forEach((k) => { if (typeof s.p[k] === 'string' && s.p[k]) r[k] = s.p[k].slice(0, 64); });
+    this._restored = r;
+  },
+
+  // 只看網址。透過 https://liff.line.me/{id}?team=xxx 進入時，LINE 會把原始 query 包進 liff.state。
+  _urlParam(name) {
     const params = new URLSearchParams(window.location.search);
     let v = params.get(name);
 
@@ -71,9 +106,11 @@ window.AppLiff = {
       this.standalone = false;
 
       if (!window.liff.isInClient() && !window.liff.isLoggedIn()) {
+        this._stashParams();
         window.liff.login();
         return;
       }
+      if (!window.liff.isInClient()) this._restoreParams();
       try {
         this.profile = await window.liff.getProfile();
       } catch (_) {

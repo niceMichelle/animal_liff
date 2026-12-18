@@ -834,6 +834,9 @@ button.event:active { transform: scale(0.99); }
 }
 .overlay-title { font-size: 1.3rem; color: var(--c-gold); }
 .overlay-text { font-size: 0.86rem; color: var(--c-snow-dim); margin-bottom: 6px; }
+.gate-help { margin-top: 8px; line-height: 1.7; }
+.gate-help b { color: var(--c-snow); }
+.btn-text { padding: 10px; border: 0; background: none; color: var(--c-snow-dim); font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
 /* 活動辦法視窗：比暫停視窗寬一點、靠左排；內容太長時只捲中間，標題與按鈕固定 */
 .overlay-card.rules-card { max-width: 400px; max-height: calc(100dvh - 32px); padding: 20px 18px 18px; text-align: left; }
 .rules-card .overlay-title { text-align: center; font-size: 1.15rem; }

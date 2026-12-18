@@ -189,6 +189,17 @@
     </div>
   </div>
 
+  <!-- IG／FB／Threads 內建瀏覽器：不能自動跳到 LINE 登入，改由使用者點按鈕 -->
+  <div class="overlay" id="line-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+    <div class="overlay-card">
+      <h2 class="overlay-title" id="gate-title">🎄 請在 LINE 中開啟</h2>
+      <p class="overlay-text">在 LINE 裡玩，才能登上排行榜、和朋友組隊。</p>
+      <a class="btn-primary btn-green" id="btn-open-line" href="#">在 LINE 中開啟遊戲</a>
+      <p class="overlay-text gate-help"><b>點了沒反應？</b><br />點畫面角落的「⋯」，選「在外部瀏覽器開啟」，再試一次。</p>
+      <button class="btn-text" id="btn-login-here" type="button">或用 LINE 的電子郵件帳號登入</button>
+    </div>
+  </div>
+
   <!-- 故事：導覽員史蒂夫的三格對話 -->
   <div class="overlay" id="story" role="dialog" aria-modal="true" aria-labelledby="story-name" hidden>
     <div class="overlay-card">
@@ -247,6 +258,7 @@
         rank: $('rank'), rankTabs: $('rank-tabs'), tabSolo: $('tab-solo'), tabTeam: $('tab-team'), rankMe: $('rank-me'), rankList: $('rank-list'),
         story: $('story'), storyScene: $('story-scene'), storyAvatar: $('story-avatar'), storyText: $('story-text'),
         storyDots: $('story-dots'), btnStorySkip: $('btn-story-skip'), btnStoryNext: $('btn-story-next'),
+        lineGate: $('line-gate'), btnOpenLine: $('btn-open-line'), btnLoginHere: $('btn-login-here'),
       };
 
       const sfx = new window.XmasSfx();
@@ -1161,6 +1173,14 @@
       show('start');
       if (load('xmas-story-seen', '') !== '1') openStory();
       window.AppLiff.init().then(() => {
+        if (window.AppLiff.needsLineGate) {
+          el.story.hidden = true;   // 不算看過，到 LINE 裡再播
+          el.btnOpenLine.href = window.AppLiff.openInLineUrl();
+          el.btnLoginHere.addEventListener('click', () => window.AppLiff.loginHere());
+          el.lineGate.hidden = false;
+          el.btnOpenLine.focus({ preventScroll: true });
+          return;
+        }
         currentType = window.AppLiff.getType();
         buildDiff();
         el.btnClose.hidden = window.AppLiff.standalone;

@@ -53,6 +53,36 @@ window.AppLiff = {
     this._restored = r;
   },
 
+  // —— IG／FB／Threads 內建瀏覽器 ——
+  // 這些 App 常擋掉「自動跳到 LINE App」，直接 liff.login() 會卡在 LINE 的電子郵件登入頁。
+  // 所以未登入時不自動登入，init() 設 needsLineGate＝true，由 index.html 顯示「在 LINE 中開啟」畫面讓使用者自己點。
+  // 參考 https://developers.line.biz/en/tips/2026/05/07/line-launch-issue/
+  needsLineGate: false,
+
+  _inAppBrowser() {
+    return /Instagram|FBAN|FBAV|FB_IAB|Barcelona/i.test(navigator.userAgent || '');
+  },
+
+  // 「在 LINE 中開啟」的連結：固定連到自己的 LIFF，只帶檢查過格式的 src／team／type。
+  // iOS 用 LIFF 網址（Universal Link，要由使用者點擊才容易跳轉）；Android 用 intent 指定 LINE App。
+  openInLineUrl() {
+    const q = new URLSearchParams();
+    const src = this.param('src');
+    if (src && /^[\w-]{1,40}$/.test(src)) q.set('src', src);
+    if (this.teamCode()) q.set('team', this.teamCode());
+    if (this.hasType()) q.set('type', this.getType());
+    const path = 'liff.line.me/' + LIFF_ID + (q.toString() ? '?' + q.toString() : '');
+    return /Android/i.test(navigator.userAgent || '')
+      ? 'intent://' + path + '#Intent;scheme=https;package=jp.naver.line.android;end'
+      : 'https://' + path;
+  },
+
+  // 留在目前的瀏覽器，用 LINE 登入頁登入（登入前先暫存網址參數）
+  loginHere() {
+    this._stashParams();
+    window.liff.login();
+  },
+
   // 只看網址。透過 https://liff.line.me/{id}?team=xxx 進入時，LINE 會把原始 query 包進 liff.state。
   _urlParam(name) {
     const params = new URLSearchParams(window.location.search);
@@ -106,8 +136,8 @@ window.AppLiff = {
       this.standalone = false;
 
       if (!window.liff.isInClient() && !window.liff.isLoggedIn()) {
-        this._stashParams();
-        window.liff.login();
+        if (this._inAppBrowser()) { this.needsLineGate = true; return; }
+        this.loginHere();
         return;
       }
       if (!window.liff.isInClient()) this._restoreParams();
